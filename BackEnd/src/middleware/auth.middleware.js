@@ -7,26 +7,39 @@ function authenticationMiddleware(req, res, next, arr = []) {
   try {
     const token = req.signedCookies[process.env.APP_NAME];
 
-    const decodedToken = jwt.decode(token, process.env.JWT_SECRET);
+    if (!token) {
+      return res
+        .status(401)
+        .json(
+          new ApiResponse(
+            401,
+            "Authentication failed. Please login again",
+            null,
+            "JWT token missing",
+          ),
+        );
+    }
 
-    // JWT varification
-    if (decodedToken._id) {
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+
+    // JWT verification
+    if (decodedToken && decodedToken._id) {
+      req.jwt = decodedToken;
+
       if (arr.length === 0) {
-        req.jwt = decodedToken;
         return next();
       } else {
-        console.log(console.log(decodedToken));
         // authorization
         for (let i = 0; i < arr.length; i++) {
-          item = arr[i];
-          firstFieldName = Object.keys(item)[0];
+          const item = arr[i];
+          const firstFieldName = Object.keys(item)[0];
 
           if (decodedToken[firstFieldName] === item[firstFieldName]) {
             return next();
           }
         }
         // authorization failed
-        res
+        return res
           .status(401)
           .json(
             new ApiResponse(
@@ -39,24 +52,24 @@ function authenticationMiddleware(req, res, next, arr = []) {
       }
     } else {
       // cookie not found
-      res
+      return res
         .status(401)
         .json(
           new ApiResponse(
             401,
-            "Authentication field. Please login again",
+            "Authentication failed. Please login again",
             null,
-            "JWT varification field",
+            "JWT verification failed",
           ),
         );
     }
   } catch (err) {
-    res
+    return res
       .status(401)
       .json(
         new ApiResponse(
           401,
-          "Authenticatio field. Please login again",
+          "Authentication failed. Please login again",
           null,
           err.message,
         ),

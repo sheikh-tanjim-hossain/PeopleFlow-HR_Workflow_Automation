@@ -1,15 +1,16 @@
 /**
  * url : /api/v1/employee
  */
+// external imports
+const express = require("express");
+
 // internal imports
 const getProfileController = require("../controller/employee/getEmployee.controller");
 const getEmployeeByID = require("../controller/employee/getEmployeeByID.controller");
 const updateEmployeeController = require("../controller/employee/updateEmployee.controller");
-const authMiddleware = require("./../middleware/auth.middleware");
-const getAllEmployee = require("./../controller/employee/getAllEmployee.controller.js");
-
-// external imports
-const express = require("express");
+const authMiddleware = require("../middleware/auth.middleware");
+const getAllEmployee = require("../controller/employee/getAllEmployee.controller");
+const upload = require("../middleware/image.upload.middleware");
 
 // set router
 const router = express.Router();
@@ -23,16 +24,7 @@ router.get("/all", getAllEmployee);
 // Get Employee profile by id
 router.get("/:employeeId", getEmployeeByID);
 
-// Update employee
-router.patch(
-  "/:employeeId",
-  (req, res, next) => {
-    authMiddleware(req, res, next, [
-      { role: "hr" },
-      { _id: req.params.employeeId },
-    ]);
-  },
-  updateEmployeeController,
-);
+// Update employee (supports multipart/form-data with image upload or JSON)
+router.patch("/:employeeId", upload.handleImageUpload, updateEmployeeController);
 
 module.exports = router;

@@ -6,7 +6,6 @@ export default async function GetLoggedInUserLoader() {
     // Verify authentication
     const response = await api.get("/auth/varify");
 
-    console.log(response.data);
     return {
       user: response.data,
     };

@@ -5,10 +5,11 @@ import dpp from "./../../assets/dpp.jpg";
 export default function ProfilePage() {
   const { data } = useLoaderData();
   let { employeeid } = useParams();
+
   const { user } = useContext(userContext);
 
   return (
-    <div className="min-h-full bg-[#f3f8fc] p-5 md:p-8">
+    <div className="min-h-full bg-[#f3f8fc] p-4 sm:p-5 md:p-8">
       {/* Page Heading */}
       <div className="mb-7">
         <h1 className="text-2xl font-bold tracking-tight text-gray-800">
@@ -21,25 +22,31 @@ export default function ProfilePage() {
 
       {/* Profile Header */}
       <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
-        <div className="h-36 bg-linear-to-r from-primary via-[#24799e] to-secondary" />
+        <div className="h-28 bg-linear-to-r from-primary via-[#24799e] to-secondary sm:h-36" />
 
-        <div className="px-6 pb-6 md:px-8">
-          <div className="-mt-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="px-4 pb-5 sm:px-6 sm:pb-6 md:px-8">
+          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
               <img
-                src={data?.img || dpp}
+                src={
+                  data?.img
+                    ? `${import.meta.env.VITE_BASE_URL}/${data?.img}`
+                    : dpp
+                }
                 alt={data?.name}
-                className="h-28 w-28 rounded-2xl border-4 border-white bg-white object-cover shadow-md"
+                className="h-24 w-24 shrink-0 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:h-28 sm:w-28"
               />
 
-              <div className="pb-3 ">
-                <h2 className="text-2xl font-bold tracking-tight capitalize text-white ">
+              <div className="min-w-0 pb-1 sm:pb-3">
+                <h2 className="break-words text-xl font-bold tracking-tight capitalize text-gray-800 sm:text-2xl sm:text-white">
                   {data?.name}
                 </h2>
                 <p className="mt-1 text-sm font-medium text-gray-500">
                   {data?.role?.title}
                 </p>
-                <p className="mt-1 text-xs text-gray-400">{data?.email}</p>
+                <p className="mt-1 break-all text-xs text-gray-400">
+                  {data?.email}
+                </p>
               </div>
             </div>
 
@@ -54,12 +61,21 @@ export default function ProfilePage() {
                 </NavLink>
               )}
 
-              <NavLink
-                to={`/message/${employeeid}`}
-                className="rounded-lg border border-primary/25 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
-              >
-                Send Message
-              </NavLink>
+              {String(user?._id) !== String(data?._id) ? (
+                <NavLink
+                  to={`/message/${employeeid}`}
+                  className="rounded-lg border border-primary/25 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
+                >
+                  Send Message
+                </NavLink>
+              ) : (
+                <NavLink
+                  to="/inbox"
+                  className="rounded-lg border border-primary/25 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
+                >
+                  Inbox
+                </NavLink>
+              )}
 
               <span
                 className={`rounded-full px-4 py-2 text-xs font-semibold ${

@@ -10,6 +10,7 @@ const authRouter = require("./routers/auth.Router");
 const ApiResponse = require("./utils/apiResponse");
 const testRouter = require("./routers/testRouter");
 const employeeRouter = require("./routers/employee.Router");
+const messageRouter = require("./routers/message.Router");
 
 // initialize the server
 const app = express();
@@ -54,6 +55,18 @@ app.use("/api/v1/test", testRouter);
  */
 
 app.use("/api/v1/employee", authMiddleware, employeeRouter);
+
+/**
+ * Messaging Router
+ */
+
+app.use("/api/v1/messages", authMiddleware, messageRouter);
+
+/**
+ * Expose Upload folder
+ */
+
+app.use("/uploads", express.static("uploads"));
 
 /**
  * Global Error Handler

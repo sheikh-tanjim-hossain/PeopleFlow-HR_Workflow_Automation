@@ -71,7 +71,7 @@ async function loginController(req, res) {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: process.env.SESSION_EXPIRE,
+        expiresIn: Number(process.env.SESSION_EXPIRE),
       },
     );
 

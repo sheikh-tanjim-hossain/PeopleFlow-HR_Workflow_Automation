@@ -26,13 +26,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f8fc] px-4 py-10 text-slate-800">
+    <main className="relative flex min-h-[calc(100dvh-4rem)] items-center justify-center overflow-hidden bg-[#f3f8fc] px-4 py-8 text-slate-800 sm:py-10">
       {/* Background glow */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-third/50 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-secondary/25 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-third/50 blur-3xl sm:-left-32 sm:-top-32 sm:h-96 sm:w-96" />
+      <div className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-secondary/25 blur-3xl sm:-bottom-40 sm:-right-20 sm:h-96 sm:w-96" />
 
       {/* Login card */}
-      <section className="relative w-full max-w-md rounded-[28px] border border-white/80 bg-white/65 p-7 shadow-[0_20px_80px_-25px_rgba(8,98,136,0.25)] backdrop-blur-2xl sm:p-10">
+      <section className="relative w-full max-w-md rounded-[28px] border border-white/80 bg-white/65 p-6 shadow-[0_20px_80px_-25px_rgba(8,98,136,0.25)] backdrop-blur-2xl sm:p-10">
         {/* Brand */}
         <div className="mb-9 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-primary">

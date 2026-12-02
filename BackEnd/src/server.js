@@ -1,14 +1,20 @@
-//  external imports
-const env = require("dotenv").config();
+// external imports
+const http = require("http");
+require("dotenv").config();
 
 // Internal Exports
 const app = require("./app");
 const connectToDB = require("./config/config.db");
+const initSocket = require("./socket/socket");
 
-// initialaze DB
+// initialize DB
 connectToDB();
 
+// create HTTP server & initialize Socket.IO
+const server = http.createServer(app);
+initSocket(server);
+
 // initialize server
-app.listen(process.env.PORT_NUMBER, () => {
-  console.log("Backend Server is running on prot : " + process.env.PORT_NUMBER);
+server.listen(process.env.PORT_NUMBER, () => {
+  console.log("Backend Server is running on port : " + process.env.PORT_NUMBER);
 });
