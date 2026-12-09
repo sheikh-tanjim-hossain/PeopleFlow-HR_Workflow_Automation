@@ -7,9 +7,9 @@ import {
 
 import App from "./App";
 import GlobalSpinner from "./component/GlobalSpinner";
+import LoginPage from "./pages/auth/LoginPage";
 import ErrorPage from "./pages/ErrorPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import LoginPage from "./pages/auth/LoginPage";
 
 // Route guards
 import AuthenticatedRoutes from "./pages/auth/AuthenticatedRoutes";
@@ -23,25 +23,42 @@ import loginAction from "./action/auth/loging.action";
 import EditProfileAction from "./action/EditProfile.action";
 import AddEmployeeAction from "./action/hr/AddEmployee.action";
 import CreateRoleAction from "./action/hr/CreateRole.action";
+import PostVacancyAction from "./action/hr/PostVacancy.action";
+import ApplyVacancyAction from "./action/job/ApplyVacancy.action";
 import GetLoggedInUserLoader from "./loader/GetLoggedInUserLoader";
 import HomeLoader from "./loader/HomeLoader";
 import AddEmployeeLoader from "./loader/hr/AddEmployeeLoader";
 import CreateRoleLoader from "./loader/hr/CreateRoleLoader";
-import EditProfileLoader from "./loader/profile/EditProfileLoader";
-import ProfileLoader from "./loader/profile/ProfileLoader";
+import HrApplicationsLoader from "./loader/hr/HrApplicationsLoader";
+import HrJobApplicantsLoader from "./loader/hr/HrJobApplicantsLoader";
+import PostVacancyLoader from "./loader/hr/PostVacancyLoader";
+import AllVacanciesLoader from "./loader/job/AllVacanciesLoader";
+import PublicVacanciesLayoutLoader from "./loader/job/PublicVacanciesLayoutLoader";
+import VacancyDetailsLoader from "./loader/job/VacancyDetailsLoader";
 import InboxLoader from "./loader/messages/InboxLoader";
 import MessageLoader from "./loader/messages/MessageLoader";
+import EditProfileLoader from "./loader/profile/EditProfileLoader";
+import ProfileLoader from "./loader/profile/ProfileLoader";
 
 // HR pages
 import AddEmployeePage from "./pages/hr/AddEmployeePage";
 import CreateRolePage from "./pages/hr/CreateRolePage";
+import HrApplicationsPage from "./pages/hr/HrApplicationsPage";
 import HrDashboardPage from "./pages/hr/HrDashboardPage";
+import HrJobApplicantsPage from "./pages/hr/HrJobApplicantsPage";
+import PostVacancyPage from "./pages/hr/PostVacancyPage";
+
+// Public Job pages
+import AllVacanciesPage from "./pages/job/AllVacanciesPage";
+import PublicVacanciesLayout from "./pages/job/PublicVacanciesLayout";
+import VacancyDetailsPage from "./pages/job/VacancyDetailsPage";
 
 // Messaging pages
 import InboxPage from "./pages/messages/InboxPage";
 import MessagePage from "./pages/messages/MessagePage";
 
 // Profile pages
+import EmployeeDashboard from "./pages/employee/EmployeeDashboard";
 import EditProfilePage from "./pages/profile/EditProfilePage";
 import MyProfilePage from "./pages/profile/MyProfilePage";
 import ProfilePage from "./pages/profile/ProfilePage";
@@ -56,6 +73,23 @@ const router = createBrowserRouter([
         path: "/auth/login",
         Component: LoginPage,
         action: loginAction,
+      },
+      {
+        loader: PublicVacanciesLayoutLoader,
+        Component: PublicVacanciesLayout,
+        children: [
+          {
+            path: "/vacancies",
+            loader: AllVacanciesLoader,
+            Component: AllVacanciesPage,
+          },
+          {
+            path: "/vacancies/:jobId",
+            loader: VacancyDetailsLoader,
+            action: ApplyVacancyAction,
+            Component: VacancyDetailsPage,
+          },
+        ],
       },
       {
         id: "loggedIn",
@@ -106,10 +140,30 @@ const router = createBrowserRouter([
                     Component: CreateRolePage,
                   },
                   {
+                    path: "postVacancy",
+                    loader: PostVacancyLoader,
+                    action: PostVacancyAction,
+                    Component: PostVacancyPage,
+                  },
+                  {
+                    path: "applications",
+                    loader: HrApplicationsLoader,
+                    Component: HrApplicationsPage,
+                  },
+                  {
+                    path: "applications/:jobId",
+                    loader: HrJobApplicantsLoader,
+                    Component: HrJobApplicantsPage,
+                  },
+                  {
                     path: "*",
                     Component: NotFoundPage,
                   },
                 ],
+              },
+              {
+                path: "dashboard",
+                Component: EmployeeDashboard,
               },
               {
                 path: "profile",

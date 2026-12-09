@@ -11,6 +11,7 @@ const ApiResponse = require("./utils/apiResponse");
 const testRouter = require("./routers/testRouter");
 const employeeRouter = require("./routers/employee.Router");
 const messageRouter = require("./routers/message.Router");
+const jobRouter = require("./routers/job.Router");
 
 // initialize the server
 const app = express();
@@ -57,15 +58,22 @@ app.use("/api/v1/test", testRouter);
 app.use("/api/v1/employee", authMiddleware, employeeRouter);
 
 /**
+ * Public Job Vacancies Router
+ */
+app.use("/api/v1/jobs", jobRouter);
+
+/**
  * Messaging Router
  */
 
 app.use("/api/v1/messages", authMiddleware, messageRouter);
 
 /**
- * Expose Upload folder
+ * Expose Upload folder (restrict private CV uploads strictly to HR)
  */
-
+app.use("/uploads/cv", (req, res, next) => {
+  authMiddleware(req, res, next, [{ role: "hr" }]);
+});
 app.use("/uploads", express.static("uploads"));
 
 /**

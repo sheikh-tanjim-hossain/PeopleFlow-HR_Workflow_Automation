@@ -1,5 +1,7 @@
 import { X } from "lucide-react";
+import { useContext } from "react";
 import { NavLink } from "react-router";
+import { sidebarContext } from "../contexProvider";
 
 function SidebarNavLinks({ links, onNavigate }) {
   return (
@@ -10,7 +12,7 @@ function SidebarNavLinks({ links, onNavigate }) {
           to={item.to}
           onClick={onNavigate}
           className={({ isActive }) =>
-            `rounded-lg px-4 py-3 font-medium transition border-b-2 ${
+            `whitespace-nowrap rounded-lg px-4 py-3 font-medium transition border-b-2 ${
               isActive
                 ? "bg-primary text-white"
                 : "text-gray-600 hover:bg-gray-100 hover:text-primary"
@@ -24,49 +26,60 @@ function SidebarNavLinks({ links, onNavigate }) {
   );
 }
 
-export default function Sidebar({
-  links = [],
-  isMobileOpen = false,
-  onCloseMobile,
-}) {
+export default function Sidebar({ links = [] }) {
+  const {
+    isDesktopSidebarOpen,
+    isMobileSidebarOpen,
+    closeMobileSidebar,
+  } = useContext(sidebarContext);
+
   return (
     <>
       {/* Mobile & Tablet Slide-in Left Sidebar */}
       <div
         className={`fixed inset-0 z-50 flex justify-start lg:hidden ${
-          isMobileOpen ? "pointer-events-auto" : "pointer-events-none"
+          isMobileSidebarOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
-        aria-hidden={!isMobileOpen}
+        aria-hidden={!isMobileSidebarOpen}
       >
         <div
           className={`fixed inset-0 bg-black/40 transition-opacity duration-300 ${
-            isMobileOpen ? "opacity-100" : "opacity-0"
+            isMobileSidebarOpen ? "opacity-100" : "opacity-0"
           }`}
-          onClick={onCloseMobile}
+          onClick={closeMobileSidebar}
           aria-hidden="true"
         />
 
         <aside
           className={`relative z-10 flex h-full w-64 max-w-[80vw] flex-col border-r border-gray-200 bg-white p-4 shadow-xl transition-transform duration-300 ease-in-out ${
-            isMobileOpen ? "translate-x-0" : "-translate-x-full"
+            isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <button
             type="button"
-            onClick={onCloseMobile}
+            onClick={closeMobileSidebar}
             className="mb-3 self-end rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-100"
             aria-label="Close navigation sidebar"
           >
             <X size={18} />
           </button>
 
-          <SidebarNavLinks links={links} onNavigate={onCloseMobile} />
+          <SidebarNavLinks links={links} onNavigate={closeMobileSidebar} />
         </aside>
       </div>
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-gray-400 bg-white p-4 mr-10 mt-8 lg:flex">
-        <SidebarNavLinks links={links} />
+      {/* Desktop Collapsible Left Sidebar */}
+      <aside
+        aria-hidden={!isDesktopSidebarOpen}
+        className={`hidden h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-300 ease-in-out lg:flex ${
+          isDesktopSidebarOpen
+            ? "mt-8 mr-10 w-64 border-r border-gray-400 p-4 opacity-100"
+            : "mt-8 mr-0 w-0 border-r-0 p-0 opacity-0"
+        }`}
+      >
+        <div className="w-56">
+          <SidebarNavLinks links={links} />
+        </div>
       </aside>
     </>
   );

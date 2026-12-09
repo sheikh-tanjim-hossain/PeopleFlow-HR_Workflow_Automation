@@ -1,13 +1,10 @@
 import Sidebar from "../Sidebar";
 
-const employeeLinks = [{ to: "/dashboard", label: "Dashboard" }];
+const employeeLinks = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/vacancies", label: "Vacancies" },
+];
 
-export default function EmployeeSidebar({ isMobileOpen = false, onCloseMobile }) {
-  return (
-    <Sidebar
-      links={employeeLinks}
-      isMobileOpen={isMobileOpen}
-      onCloseMobile={onCloseMobile}
-    />
-  );
+export default function EmployeeSidebar() {
+  return <Sidebar links={employeeLinks} />;
 }

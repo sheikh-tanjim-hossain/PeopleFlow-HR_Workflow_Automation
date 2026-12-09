@@ -8,7 +8,7 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
     <>
       {/* Profile */}
       <Link
-        to="profile"
+        to="/profile"
         onClick={onNavigate}
         className="flex flex-col items-center border-b border-gray-200 px-4 py-6"
       >
@@ -40,7 +40,7 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
         <div className="flex flex-col gap-2">
           {allEmployee.map((emp) => (
             <Link
-              to={`profile/${emp?._id}`}
+              to={`/profile/${emp?._id}`}
               key={emp?._id}
               onClick={onNavigate}
               className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-100"

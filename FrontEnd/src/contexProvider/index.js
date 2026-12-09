@@ -1,5 +1,6 @@
 import { createContext } from "react";
 const userContext = createContext();
 const socketContext = createContext();
+const sidebarContext = createContext();
 
-export { socketContext, userContext };
+export { sidebarContext, socketContext, userContext };
