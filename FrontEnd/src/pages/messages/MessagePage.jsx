@@ -10,6 +10,7 @@ import {
 import dpp from "../../assets/dpp.jpg";
 import { socketContext } from "../../contexProvider";
 import api from "../../lib/axios";
+import { getAssetUrl } from "../../lib/baseUrl";
 
 function formatMessageTime(dateStr) {
   if (!dateStr) return "";
@@ -220,11 +221,7 @@ export default function MessagePage() {
               className="flex min-w-0 items-center gap-2.5 sm:gap-3"
             >
               <img
-                src={
-                  participant.img
-                    ? `${import.meta.env.VITE_BASE_URL}/${participant.img}`
-                    : dpp
-                }
+                src={participant.img ? getAssetUrl(participant.img) : dpp}
                 alt={participant.name}
                 className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover sm:h-11 sm:w-11"
               />

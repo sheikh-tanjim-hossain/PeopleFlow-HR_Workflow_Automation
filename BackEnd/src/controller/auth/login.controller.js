@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 // internal imports
 const EmployeeModel = require("../../model/employeeModel");
 const ApiResponse = require("../../utils/apiResponse");
+const { getCookieOptions } = require("../../utils/corsConfig");
 
 async function loginController(req, res) {
   const { email, password } = req.body;
@@ -78,11 +79,7 @@ async function loginController(req, res) {
     // Send cookie and response
     res
       .status(200)
-      .cookie(process.env.APP_NAME, jwtToken, {
-        signed: true,
-        httpOnly: true,
-        maxAge: Number(process.env.SESSION_EXPIRE) * 1000,
-      })
+      .cookie(process.env.APP_NAME, jwtToken, getCookieOptions(req, true))
       .send(
         new ApiResponse(
           200,

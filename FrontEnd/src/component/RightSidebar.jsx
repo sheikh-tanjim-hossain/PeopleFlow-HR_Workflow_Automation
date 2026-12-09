@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
+import { getAssetUrl } from "../lib/baseUrl";
 import dpp from "./../assets/dpp.jpg";
 
 function RightSidebarContent({ user, allEmployee, onNavigate }) {
@@ -13,9 +14,7 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
         className="flex flex-col items-center border-b border-gray-200 px-4 py-6"
       >
         <img
-          src={
-            user?.img ? `${import.meta.env.VITE_BASE_URL}/${user?.img}` : dpp
-          }
+          src={user?.img ? getAssetUrl(user.img) : dpp}
           alt="Profile"
           className="h-20 w-20 rounded-full border-4 border-secondary/20 object-cover"
         />
@@ -46,11 +45,7 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
               className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-100"
             >
               <img
-                src={
-                  emp?.img
-                    ? `${import.meta.env.VITE_BASE_URL}/${emp?.img}`
-                    : dpp
-                }
+                src={emp?.img ? getAssetUrl(emp.img) : dpp}
                 alt={emp?.name}
                 className="h-11 w-11 shrink-0 rounded-full object-cover"
               />

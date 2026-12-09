@@ -2,6 +2,7 @@ const { Server } = require("socket.io");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
 const EmployeeModel = require("../model/employeeModel");
+const { isOriginAllowed } = require("../utils/corsConfig");
 const { setIO } = require("./io");
 const {
   sendDirectMessage,
@@ -22,7 +23,7 @@ function initSocket(server) {
           `[Incoming Socket Client] Origin: ${requestOrigin || "direct/no-origin"}`,
         );
 
-        if (!requestOrigin || requestOrigin === process.env.FRONT_END_ADDRESS) {
+        if (isOriginAllowed(requestOrigin)) {
           return callback(null, true);
         }
         return callback(new Error("Not allowed by CORS"));

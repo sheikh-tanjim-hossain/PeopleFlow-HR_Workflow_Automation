@@ -8,6 +8,7 @@ import {
   useSubmit,
 } from "react-router";
 import { userContext } from "../../contexProvider";
+import { getAssetUrl } from "../../lib/baseUrl";
 import dpp from "./../../assets/dpp.jpg";
 
 const ALLOWED_IMAGE_TYPES = [
@@ -27,9 +28,7 @@ export default function EditProfilePage() {
   const submit = useSubmit();
   const { user } = useContext(userContext);
 
-  const defaultPreview = data?.img
-    ? `${import.meta.env.VITE_BASE_URL}/${data.img}`
-    : dpp;
+  const defaultPreview = data?.img ? getAssetUrl(data.img) : dpp;
   const [preview, setPreview] = useState(defaultPreview);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);

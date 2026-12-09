@@ -1,6 +1,7 @@
 import { io } from "socket.io-client";
+import BASE_URL from "./baseUrl";
 
-const socket = io(import.meta.env.VITE_BASE_URL, {
+const socket = io(BASE_URL, {
   withCredentials: true,
   autoConnect: false,
 });

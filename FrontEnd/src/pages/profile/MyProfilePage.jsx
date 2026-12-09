@@ -1,4 +1,5 @@
 import { NavLink, useRouteLoaderData } from "react-router";
+import { getAssetUrl } from "../../lib/baseUrl";
 import dpp from "./../../assets/dpp.jpg";
 
 export default function MyProfilePage() {
@@ -24,11 +25,7 @@ export default function MyProfilePage() {
           <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
               <img
-                src={
-                  user?.img
-                    ? `${import.meta.env.VITE_BASE_URL}/${user?.img}`
-                    : dpp
-                }
+                src={user?.img ? getAssetUrl(user.img) : dpp}
                 alt={user?.name}
                 className="h-24 w-24 shrink-0 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:h-28 sm:w-28"
               />

@@ -3,6 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useLoaderData, useRouteLoaderData } from "react-router";
 import dpp from "../../assets/dpp.jpg";
 import { socketContext } from "../../contexProvider";
+import { getAssetUrl } from "../../lib/baseUrl";
 
 function formatTimestamp(dateStr) {
   if (!dateStr) return "";
@@ -233,9 +234,7 @@ export default function InboxPage() {
                     <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                       <img
                         src={
-                          participant.img
-                            ? `${import.meta.env.VITE_BASE_URL}/${participant.img}`
-                            : dpp
+                          participant.img ? getAssetUrl(participant.img) : dpp
                         }
                         alt={participant.name}
                         className="h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover sm:h-12 sm:w-12"
@@ -305,11 +304,7 @@ export default function InboxPage() {
                 className="flex items-center gap-3 rounded-xl border border-gray-200 bg-[#f9fbfd] p-3 transition hover:border-primary/40 hover:bg-primary/5"
               >
                 <img
-                  src={
-                    emp.img
-                      ? `${import.meta.env.VITE_BASE_URL}/${emp.img}`
-                      : dpp
-                  }
+                  src={emp.img ? getAssetUrl(emp.img) : dpp}
                   alt={emp.name}
                   className="h-10 w-10 shrink-0 rounded-full object-cover"
                 />

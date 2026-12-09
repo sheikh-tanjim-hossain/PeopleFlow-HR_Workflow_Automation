@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
+import { getAssetUrl } from "../../lib/baseUrl";
 
 function formatDateTime(dateStr) {
   if (!dateStr) return "";
@@ -149,9 +150,7 @@ export default function HrJobApplicantsPage() {
           {applications.map((app, index) => {
             const score = app.fitScore ?? 0;
             const theme = getScoreTheme(score);
-            const pdfUrl = `${import.meta.env.VITE_BASE_URL}/${String(
-              app.cvPath || "",
-            ).replace(/^\/+/, "")}`;
+            const pdfUrl = getAssetUrl(app.cvPath);
 
             return (
               <a

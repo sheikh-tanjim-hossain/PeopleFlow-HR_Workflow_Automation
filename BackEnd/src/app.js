@@ -8,6 +8,7 @@ const authMiddleware = require("./middleware/auth.middleware");
 const hrRouter = require("./routers/hr.Router");
 const authRouter = require("./routers/auth.Router");
 const ApiResponse = require("./utils/apiResponse");
+const { isOriginAllowed } = require("./utils/corsConfig");
 const testRouter = require("./routers/testRouter");
 const employeeRouter = require("./routers/employee.Router");
 const messageRouter = require("./routers/message.Router");
@@ -15,6 +16,7 @@ const jobRouter = require("./routers/job.Router");
 
 // initialize the server
 const app = express();
+app.set("trust proxy", 1);
 
 // Middleware
 app.use((req, res, next) => {
@@ -32,7 +34,12 @@ app.use((req, res, next) => {
 
 app.use(
   cors({
-    origin: process.env.FRONT_END_ADDRESS,
+    origin: (requestOrigin, callback) => {
+      if (isOriginAllowed(requestOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${requestOrigin} not allowed by CORS`));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
