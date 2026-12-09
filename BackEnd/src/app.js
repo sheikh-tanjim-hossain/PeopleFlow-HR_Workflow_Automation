@@ -17,6 +17,19 @@ const jobRouter = require("./routers/job.Router");
 const app = express();
 
 // Middleware
+app.use((req, res, next) => {
+  const clientOrigin = req.headers.origin || req.headers.referer || "direct/no-origin";
+  const clientIp =
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    req.ip;
+
+  console.log(
+    `[Incoming Client] Origin: ${clientOrigin} | IP: ${clientIp} | ${req.method} ${req.originalUrl}`,
+  );
+  next();
+});
+
 app.use(
   cors({
     origin: process.env.FRONT_END_ADDRESS,

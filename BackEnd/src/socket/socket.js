@@ -17,7 +17,16 @@ function parseSignedCookies(req) {
 function initSocket(server) {
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONT_END_ADDRESS,
+      origin: (requestOrigin, callback) => {
+        console.log(
+          `[Incoming Socket Client] Origin: ${requestOrigin || "direct/no-origin"}`,
+        );
+
+        if (!requestOrigin || requestOrigin === process.env.FRONT_END_ADDRESS) {
+          return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+      },
       credentials: true,
       methods: ["GET", "POST"],
     },
