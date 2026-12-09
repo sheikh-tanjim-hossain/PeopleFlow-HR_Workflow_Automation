@@ -5,28 +5,15 @@ import {
   FolderKanban,
   MapPin,
   MoreHorizontal,
-  Plus,
   Search,
   Users,
   UsersRound,
   Video,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { useLoaderData } from "react-router";
 
-const stats = [
-  {
-    title: "Total Employees",
-    value: "248",
-    description: "Across all departments",
-    icon: Users,
-  },
-  {
-    title: "Total Teams",
-    value: "12",
-    description: "Active teams",
-    icon: UsersRound,
-  },
+const otherStats = [
   {
     title: "Total Projects",
     value: "36",
@@ -116,6 +103,30 @@ function Avatar({ initials }) {
 }
 
 export default function HRDashboard() {
+  const {
+    totalEmployees = 0,
+    totalTeams = 0,
+    activeTeams = 0,
+  } = useLoaderData() || {};
+
+  const stats = [
+    {
+      title: "Total Employees",
+      value: Number(totalEmployees).toLocaleString(),
+      description: "Across all departments",
+      icon: Users,
+    },
+    {
+      title: "Total Teams",
+      value: Number(totalTeams).toLocaleString(),
+      description: `${Number(activeTeams).toLocaleString()} active ${
+        Number(activeTeams) === 1 ? "team" : "teams"
+      }`,
+      icon: UsersRound,
+    },
+    ...otherStats,
+  ];
+
   return (
     <main className="min-h-screen bg-[#f3f8fc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-7">
@@ -134,14 +145,6 @@ export default function HRDashboard() {
               })}
             </p>
           </div>
-
-          <Link
-            to="/hr/addEmployee"
-            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary/90"
-          >
-            <Plus size={18} />
-            Add Employee
-          </Link>
         </header>
 
         {/* Statistics */}

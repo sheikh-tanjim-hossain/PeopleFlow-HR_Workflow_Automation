@@ -37,7 +37,7 @@ export default function Sidebar({ links = [] }) {
     <>
       {/* Mobile & Tablet Slide-in Left Sidebar */}
       <div
-        className={`fixed inset-0 z-50 flex justify-start lg:hidden ${
+        className={`fixed inset-0 z-50 flex justify-start xl:hidden ${
           isMobileSidebarOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!isMobileSidebarOpen}
@@ -71,7 +71,7 @@ export default function Sidebar({ links = [] }) {
       {/* Desktop Collapsible Left Sidebar */}
       <aside
         aria-hidden={!isDesktopSidebarOpen}
-        className={`hidden h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-300 ease-in-out lg:flex ${
+        className={`hidden h-full shrink-0 flex-col overflow-hidden bg-white transition-all duration-300 ease-in-out xl:flex ${
           isDesktopSidebarOpen
             ? "mt-8 mr-10 w-64 border-r border-gray-400 p-4 opacity-100"
             : "mt-8 mr-0 w-0 border-r-0 p-0 opacity-0"

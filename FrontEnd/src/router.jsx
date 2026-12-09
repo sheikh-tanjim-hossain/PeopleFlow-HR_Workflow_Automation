@@ -23,15 +23,21 @@ import loginAction from "./action/auth/loging.action";
 import EditProfileAction from "./action/EditProfile.action";
 import AddEmployeeAction from "./action/hr/AddEmployee.action";
 import CreateRoleAction from "./action/hr/CreateRole.action";
+import CreateTeamAction from "./action/hr/CreateTeam.action";
+import EditTeamAction from "./action/hr/EditTeam.action";
 import PostVacancyAction from "./action/hr/PostVacancy.action";
 import ApplyVacancyAction from "./action/job/ApplyVacancy.action";
 import GetLoggedInUserLoader from "./loader/GetLoggedInUserLoader";
 import HomeLoader from "./loader/HomeLoader";
+import MyTeamLoader from "./loader/employee/MyTeamLoader";
 import AddEmployeeLoader from "./loader/hr/AddEmployeeLoader";
 import CreateRoleLoader from "./loader/hr/CreateRoleLoader";
+import CreateTeamLoader from "./loader/hr/CreateTeamLoader";
 import HrApplicationsLoader from "./loader/hr/HrApplicationsLoader";
+import HrDashboardLoader from "./loader/hr/HrDashboardLoader";
 import HrJobApplicantsLoader from "./loader/hr/HrJobApplicantsLoader";
 import PostVacancyLoader from "./loader/hr/PostVacancyLoader";
+import TeamDetailsLoader from "./loader/hr/TeamDetailsLoader";
 import AllVacanciesLoader from "./loader/job/AllVacanciesLoader";
 import PublicVacanciesLayoutLoader from "./loader/job/PublicVacanciesLayoutLoader";
 import VacancyDetailsLoader from "./loader/job/VacancyDetailsLoader";
@@ -43,10 +49,12 @@ import ProfileLoader from "./loader/profile/ProfileLoader";
 // HR pages
 import AddEmployeePage from "./pages/hr/AddEmployeePage";
 import CreateRolePage from "./pages/hr/CreateRolePage";
+import CreateTeamPage from "./pages/hr/CreateTeamPage";
 import HrApplicationsPage from "./pages/hr/HrApplicationsPage";
 import HrDashboardPage from "./pages/hr/HrDashboardPage";
 import HrJobApplicantsPage from "./pages/hr/HrJobApplicantsPage";
 import PostVacancyPage from "./pages/hr/PostVacancyPage";
+import TeamDetailsPage from "./pages/hr/TeamDetailsPage";
 
 // Public Job pages
 import AllVacanciesPage from "./pages/job/AllVacanciesPage";
@@ -57,8 +65,9 @@ import VacancyDetailsPage from "./pages/job/VacancyDetailsPage";
 import InboxPage from "./pages/messages/InboxPage";
 import MessagePage from "./pages/messages/MessagePage";
 
-// Profile pages
+// Employee & Profile pages
 import EmployeeDashboard from "./pages/employee/EmployeeDashboard";
+import MyTeamPage from "./pages/employee/MyTeamPage";
 import EditProfilePage from "./pages/profile/EditProfilePage";
 import MyProfilePage from "./pages/profile/MyProfilePage";
 import ProfilePage from "./pages/profile/ProfilePage";
@@ -125,6 +134,7 @@ const router = createBrowserRouter([
                   },
                   {
                     path: "dashboard",
+                    loader: HrDashboardLoader,
                     Component: HrDashboardPage,
                   },
                   {
@@ -156,6 +166,18 @@ const router = createBrowserRouter([
                     Component: HrJobApplicantsPage,
                   },
                   {
+                    path: "teams",
+                    loader: CreateTeamLoader,
+                    action: CreateTeamAction,
+                    Component: CreateTeamPage,
+                  },
+                  {
+                    path: "teams/:teamId",
+                    loader: TeamDetailsLoader,
+                    action: EditTeamAction,
+                    Component: TeamDetailsPage,
+                  },
+                  {
                     path: "*",
                     Component: NotFoundPage,
                   },
@@ -164,6 +186,11 @@ const router = createBrowserRouter([
               {
                 path: "dashboard",
                 Component: EmployeeDashboard,
+              },
+              {
+                path: "my-team",
+                loader: MyTeamLoader,
+                Component: MyTeamPage,
               },
               {
                 path: "profile",

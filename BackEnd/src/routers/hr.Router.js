@@ -7,6 +7,12 @@ const getAllRole = require("../controller/hr/getAllRole.controller");
 const createJobController = require("../controller/hr/createJob.controller");
 const getJobsWithApplicationCountController = require("../controller/hr/getJobsWithApplicationCount.controller");
 const getApplicationsByJobController = require("../controller/hr/getApplicationsByJob.controller");
+const getTotalEmployeeController = require("../controller/hr/getTotalEmployee.controller");
+const createTeamController = require("../controller/hr/createTeam.controller");
+const getAllTeamsController = require("../controller/hr/getAllTeams.controller");
+const getTotalTeamController = require("../controller/hr/getTotalTeam.controller");
+const getTeamByIdController = require("../controller/hr/getTeamById.controller");
+const updateTeamController = require("../controller/hr/updateTeam.controller");
 
 // Initialize router
 const router = express.Router();
@@ -35,5 +41,21 @@ router.post("/job/create", createJobController);
 
 router.get("/applications/jobs", getJobsWithApplicationCountController);
 router.get("/applications/jobs/:jobId", getApplicationsByJobController);
+
+/**
+ * Total employee count (HR dashboard)
+ */
+
+router.get("/employee/count", getTotalEmployeeController);
+
+/**
+ * Team management (HR only)
+ */
+
+router.post("/team/create", createTeamController);
+router.get("/team/all", getAllTeamsController);
+router.get("/team/count", getTotalTeamController);
+router.get("/team/:teamId", getTeamByIdController);
+router.patch("/team/:teamId", updateTeamController);
 
 module.exports = router;

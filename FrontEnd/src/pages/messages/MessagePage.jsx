@@ -202,7 +202,7 @@ export default function MessagePage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[420px] flex-col bg-[#f3f8fc] p-3 sm:p-4 md:p-6 lg:h-[calc(100dvh-4rem)]">
+    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[420px] flex-col bg-[#f3f8fc] p-3 sm:p-4 md:p-6 xl:h-[calc(100dvh-4rem)]">
       <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
         {/* Conversation Header */}
         <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-3.5 py-3 sm:gap-4 sm:px-5 sm:py-4">

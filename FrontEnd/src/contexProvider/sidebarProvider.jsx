@@ -8,7 +8,7 @@ export default function SidebarProvider({ children }) {
   const toggleLeftSidebar = useCallback(() => {
     const isDesktop =
       typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 1024px)").matches;
+      window.matchMedia("(min-width: 1280px)").matches;
 
     if (isDesktop) {
       setIsDesktopSidebarOpen((prev) => !prev);

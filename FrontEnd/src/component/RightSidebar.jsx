@@ -27,7 +27,7 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
       {/* Members Heading */}
       <div className="border-b border-gray-100 px-5 py-4">
         <h3 className="font-semibold text-gray-700">
-          Team Members
+          All Members
           <span className="ml-2 rounded-full bg-secondary/20 px-2 py-1 text-xs text-primary">
             {allEmployee.length}
           </span>
@@ -76,7 +76,7 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
     <>
       {/* Mobile & Tablet Slide-in Right Sidebar */}
       <div
-        className={`fixed inset-0 z-50 flex justify-end lg:hidden ${
+        className={`fixed inset-0 z-50 flex justify-end xl:hidden ${
           isMobileOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!isMobileOpen}
@@ -98,7 +98,7 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
             type="button"
             onClick={onCloseMobile}
             className="absolute right-3 top-3 rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-100"
-            aria-label="Close team sidebar"
+            aria-label="Close all members sidebar"
           >
             <X size={18} />
           </button>
@@ -113,7 +113,7 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
 
       {/* Desktop Right Sidebar */}
       <div
-        className={`relative h-screen shrink-0 transition-all duration-300 ease-in-out hidden lg:block ${
+        className={`relative h-screen shrink-0 transition-all duration-300 ease-in-out hidden xl:block ${
           isOpen ? "w-72" : "w-0"
         }`}
       >
