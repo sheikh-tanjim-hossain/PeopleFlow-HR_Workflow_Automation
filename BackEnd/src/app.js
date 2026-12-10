@@ -14,6 +14,7 @@ const employeeRouter = require("./routers/employee.Router");
 const messageRouter = require("./routers/message.Router");
 const jobRouter = require("./routers/job.Router");
 const scheduleRouter = require("./routers/schedule.Router");
+const leaveRouter = require("./routers/leave.Router");
 
 // initialize the server
 const app = express();
@@ -80,6 +81,11 @@ app.use("/api/v1/messages", authMiddleware, messageRouter);
  * Employee Schedule Router (both HR & non-HR employees)
  */
 app.use("/api/v1/schedules", authMiddleware, scheduleRouter);
+
+/**
+ * Employee Leave Request Router (non-HR employees)
+ */
+app.use("/api/v1/leaves", authMiddleware, leaveRouter);
 
 /**
  * Expose Upload folder (restrict private CV uploads strictly to HR)

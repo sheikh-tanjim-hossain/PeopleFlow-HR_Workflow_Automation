@@ -25,12 +25,15 @@ import AddEmployeeAction from "./action/hr/AddEmployee.action";
 import CreateRoleAction from "./action/hr/CreateRole.action";
 import CreateTeamAction from "./action/hr/CreateTeam.action";
 import EditTeamAction from "./action/hr/EditTeam.action";
+import HrLeaveDecisionAction from "./action/hr/HrLeaveDecision.action";
 import PostVacancyAction from "./action/hr/PostVacancy.action";
+import LeaveRequestAction from "./action/employee/LeaveRequest.action";
 import ApplyVacancyAction from "./action/job/ApplyVacancy.action";
 import ScheduleAction from "./action/schedule/Schedule.action";
 import GetLoggedInUserLoader from "./loader/GetLoggedInUserLoader";
 import HomeLoader from "./loader/HomeLoader";
 import EmployeeDashboardLoader from "./loader/employee/EmployeeDashboardLoader";
+import LeaveRequestLoader from "./loader/employee/LeaveRequestLoader";
 import MyTeamLoader from "./loader/employee/MyTeamLoader";
 import AddEmployeeLoader from "./loader/hr/AddEmployeeLoader";
 import CreateRoleLoader from "./loader/hr/CreateRoleLoader";
@@ -71,6 +74,7 @@ import MessagePage from "./pages/messages/MessagePage";
 
 // Employee & Profile pages
 import EmployeeDashboard from "./pages/employee/EmployeeDashboard";
+import LeaveRequestPage from "./pages/employee/LeaveRequestPage";
 import MyTeamPage from "./pages/employee/MyTeamPage";
 import EditProfilePage from "./pages/profile/EditProfilePage";
 import MyProfilePage from "./pages/profile/MyProfilePage";
@@ -142,6 +146,7 @@ const router = createBrowserRouter([
                   {
                     path: "dashboard",
                     loader: HrDashboardLoader,
+                    action: HrLeaveDecisionAction,
                     Component: HrDashboardPage,
                   },
                   {
@@ -216,6 +221,12 @@ const router = createBrowserRouter([
                 path: "my-team",
                 loader: MyTeamLoader,
                 Component: MyTeamPage,
+              },
+              {
+                path: "leave-request",
+                loader: LeaveRequestLoader,
+                action: LeaveRequestAction,
+                Component: LeaveRequestPage,
               },
               {
                 path: "profile",

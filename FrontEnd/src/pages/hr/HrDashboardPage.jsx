@@ -1,7 +1,10 @@
 import {
   CalendarDays,
   Check,
+  CheckCircle2,
   ChevronRight,
+  Clock,
+  FileText,
   FolderKanban,
   MapPin,
   Pencil,
@@ -11,11 +14,24 @@ import {
   UsersRound,
   Video,
   X,
+  XCircle,
 } from "lucide-react";
-import { motion } from "motion/react";
-import { Link, useLoaderData } from "react-router";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
+import {
+  Link,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+  useSubmit,
+} from "react-router";
+import dpp from "../../assets/dpp.jpg";
 import { FadeIn, StaggerItem, StaggerList } from "../../component/MotionPrimitives";
-import { formatTimeTo12Hour } from "../../utils/scheduleUtils";
+import { getAssetUrl } from "../../lib/baseUrl";
+import {
+  formatShortDate,
+  formatTimeTo12Hour,
+} from "../../utils/scheduleUtils";
 
 const otherStats = [
   {
@@ -26,32 +42,22 @@ const otherStats = [
   },
 ];
 
-const leaveRequests = [
-  {
-    name: "Ayesha Rahman",
-    initials: "AR",
-    department: "Engineering",
-    type: "Casual Leave",
-    date: "Nov 26 - Nov 27",
-    days: "2 days",
-  },
-  {
-    name: "Mahmud Karim",
-    initials: "MK",
-    department: "Marketing",
-    type: "Sick Leave",
-    date: "Nov 28",
-    days: "1 day",
-  },
-  {
-    name: "Sadia Islam",
-    initials: "SI",
-    department: "Design",
-    type: "Annual Leave",
-    date: "Dec 01 - Dec 04",
-    days: "4 days",
-  },
-];
+const LEAVE_FILTER_TABS = ["All", "Pending", "Approved", "Rejected"];
+
+function getInitials(name = "") {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "EM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function formatLeaveDates(startDate, endDate) {
+  if (!startDate) return "—";
+  if (!endDate || startDate === endDate) {
+    return formatShortDate(startDate);
+  }
+  return `${formatShortDate(startDate)} - ${formatShortDate(endDate)}`;
+}
 
 function StatCard({ item }) {
   const Icon = item.icon;
@@ -75,10 +81,23 @@ function StatCard({ item }) {
   );
 }
 
-function Avatar({ initials }) {
+function ApplicantAvatar({ applicant }) {
+  if (applicant?.img) {
+    return (
+      <img
+        src={getAssetUrl(applicant.img)}
+        alt={applicant.name || "Employee"}
+        onError={(e) => {
+          e.currentTarget.src = dpp;
+        }}
+        className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover"
+      />
+    );
+  }
+
   return (
     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-      {initials}
+      {getInitials(applicant?.name)}
     </div>
   );
 }
@@ -89,7 +108,20 @@ export default function HRDashboard() {
     totalTeams = 0,
     activeTeams = 0,
     todaySchedules = [],
+    leaveRequests = [],
+    pendingLeavesCount = 0,
   } = useLoaderData() || {};
+  const actionData = useActionData();
+  const navigation = useNavigation();
+  const submit = useSubmit();
+
+  const [leaveFilter, setLeaveFilter] = useState("All");
+  const [showLeaveSearch, setShowLeaveSearch] = useState(false);
+  const [leaveSearch, setLeaveSearch] = useState("");
+  const [showAllLeaves, setShowAllLeaves] = useState(false);
+  const [processingLeaveId, setProcessingLeaveId] = useState(null);
+
+  const isSubmitting = navigation.state === "submitting";
 
   const stats = [
     {
@@ -108,6 +140,42 @@ export default function HRDashboard() {
     },
     ...otherStats,
   ];
+
+  const handleLeaveDecision = (leaveId, decision) => {
+    setProcessingLeaveId(leaveId);
+    submit(
+      { leaveId, status: decision },
+      {
+        method: "patch",
+        encType: "application/json",
+      },
+    );
+  };
+
+  const query = leaveSearch.trim().toLowerCase();
+  const filteredLeaveRequests = leaveRequests.filter((item) => {
+    if (leaveFilter !== "All" && item.status !== leaveFilter) {
+      return false;
+    }
+    if (!query) return true;
+
+    const searchable = [
+      item.applicant?.name,
+      item.department,
+      item.applicant?.role?.title,
+      item.leaveType,
+      item.reason,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  const visibleLeaveRequests = showAllLeaves
+    ? filteredLeaveRequests
+    : filteredLeaveRequests.slice(0, 5);
 
   return (
     <main className="min-h-screen bg-[#f3f8fc] p-4 sm:p-6 lg:p-8">
@@ -258,103 +326,245 @@ export default function HRDashboard() {
           </section>
         </FadeIn>
 
-        {/* Leave Requests */}
+        {/* Dynamic Leave Requests */}
         <FadeIn delay={0.14}>
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
-            <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
-              <div>
-                <h2 className="font-semibold text-slate-800">Leave Requests</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Review and manage employee leave applications.
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="font-semibold text-slate-800">
+                    Leave Requests
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Review and manage employee leave applications.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-600">
+                    {pendingLeavesCount} Pending
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowLeaveSearch((prev) => !prev)}
+                    aria-label="Search leave requests"
+                    className={`rounded-lg border p-2 transition ${
+                      showLeaveSearch
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Search size={17} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="inline-flex w-fit flex-wrap rounded-xl border border-slate-200 bg-[#f9fbfd] p-1">
+                  {LEAVE_FILTER_TABS.map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setLeaveFilter(tab)}
+                      className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                        leaveFilter === tab
+                          ? "bg-primary text-white shadow-2xs"
+                          : "text-slate-600 hover:text-primary"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                {showLeaveSearch && (
+                  <div className="relative w-full sm:w-64">
+                    <Search
+                      size={15}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      type="text"
+                      value={leaveSearch}
+                      onChange={(e) => setLeaveSearch(e.target.value)}
+                      placeholder="Search employee, type..."
+                      className="w-full rounded-xl border border-slate-200 bg-[#f9fbfd] py-1.5 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-primary focus:bg-white"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <AnimatePresence>
+                {actionData?.error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                  >
+                    {actionData.error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {visibleLeaveRequests.length === 0 ? (
+              <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+                <div className="mb-3 rounded-2xl bg-primary/10 p-3.5 text-primary">
+                  <FileText size={24} />
+                </div>
+                <p className="text-sm font-semibold text-slate-700">
+                  {leaveRequests.length === 0
+                    ? "No leave requests submitted yet"
+                    : "No matching leave requests"}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {leaveRequests.length === 0
+                    ? "When employees apply for leave, their applications will appear here for approval."
+                    : "Try switching status tabs or clearing your search query."}
                 </p>
               </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {visibleLeaveRequests.map((request) => {
+                  const applicant = request.applicant || {};
+                  const isBusy =
+                    isSubmitting &&
+                    String(processingLeaveId) === String(request._id);
 
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-600">
-                  {leaveRequests.length} Pending
-                </span>
+                  return (
+                    <div
+                      key={request._id}
+                      className="flex flex-col justify-between gap-4 px-5 py-5 transition-colors hover:bg-slate-50/60 lg:flex-row lg:items-center sm:px-6"
+                    >
+                      {/* Employee */}
+                      <div className="flex min-w-0 items-center gap-3 lg:w-56">
+                        <ApplicantAvatar applicant={applicant} />
 
+                        <div className="min-w-0">
+                          {applicant._id ? (
+                            <Link
+                              to={`/profile/${applicant._id}`}
+                              className="block truncate text-sm font-semibold capitalize text-slate-800 transition hover:text-primary"
+                            >
+                              {applicant.name || "Unknown Employee"}
+                            </Link>
+                          ) : (
+                            <p className="truncate text-sm font-semibold capitalize text-slate-800">
+                              {applicant.name || "Unknown Employee"}
+                            </p>
+                          )}
+                          <p className="mt-0.5 truncate text-xs capitalize text-slate-500">
+                            {request.department ||
+                              applicant.role?.title ||
+                              "Employee"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Leave details & reason */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-medium text-slate-700">
+                            {request.leaveType}
+                          </p>
+                          <span className="text-xs text-slate-400">•</span>
+                          <p className="text-xs font-medium text-slate-500">
+                            {formatLeaveDates(
+                              request.startDate,
+                              request.endDate,
+                            )}
+                          </p>
+                        </div>
+                        {request.reason && (
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                            {request.reason}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Duration */}
+                      <div className="shrink-0 lg:w-24">
+                        <p className="text-sm font-medium text-slate-700">
+                          {request.totalDays}{" "}
+                          {request.totalDays === 1 ? "day" : "days"}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          Duration
+                        </p>
+                      </div>
+
+                      {/* HR Actions / Status Badge */}
+                      <div className="flex shrink-0 items-center gap-2 lg:justify-end lg:min-w-44">
+                        {request.status === "Pending" ? (
+                          <>
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.96 }}
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleLeaveDecision(request._id, "Rejected")
+                              }
+                              className="flex items-center gap-1.5 rounded-lg border border-rose-100 px-3 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <X size={14} />
+                              Reject
+                            </motion.button>
+
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.96 }}
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleLeaveDecision(request._id, "Approved")
+                              }
+                              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <Check size={14} />
+                              Approve
+                            </motion.button>
+                          </>
+                        ) : request.status === "Approved" ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                            <CheckCircle2 size={14} />
+                            Approved
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600">
+                            <XCircle size={14} />
+                            Rejected
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredLeaveRequests.length > 5 && (
+              <div className="border-t border-slate-100 p-4 text-center">
                 <button
                   type="button"
-                  className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50"
+                  onClick={() => setShowAllLeaves((prev) => !prev)}
+                  className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                 >
-                  <Search size={17} />
+                  {showAllLeaves
+                    ? "Show Fewer Leave Requests"
+                    : `View All Leave Requests (${filteredLeaveRequests.length})`}
+                  <ChevronRight
+                    size={16}
+                    className={`transition-transform duration-150 ${
+                      showAllLeaves
+                        ? "-rotate-90"
+                        : "group-hover:translate-x-0.5"
+                    }`}
+                  />
                 </button>
               </div>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {leaveRequests.map((request) => (
-                <div
-                  key={request.name}
-                  className="flex flex-col justify-between gap-4 px-5 py-5 transition-colors hover:bg-slate-50/60 sm:flex-row sm:items-center sm:px-6"
-                >
-                  {/* Employee */}
-                  <div className="flex items-center gap-3">
-                    <Avatar initials={request.initials} />
-
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">
-                        {request.name}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {request.department}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Leave details */}
-                  <div className="sm:min-w-36">
-                    <p className="text-sm font-medium text-slate-700">
-                      {request.type}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">{request.date}</p>
-                  </div>
-
-                  {/* Duration */}
-                  <div>
-                    <p className="text-sm font-medium text-slate-700">
-                      {request.days}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">Duration</p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex gap-2">
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.96 }}
-                      className="flex items-center gap-1.5 rounded-lg border border-rose-100 px-3 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
-                    >
-                      <X size={14} />
-                      Reject
-                    </motion.button>
-
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.96 }}
-                      className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white transition hover:bg-primary/90"
-                    >
-                      <Check size={14} />
-                      Approve
-                    </motion.button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-slate-100 p-4 text-center">
-              <button
-                type="button"
-                className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                View All Leave Requests
-                <ChevronRight
-                  size={16}
-                  className="transition-transform duration-150 group-hover:translate-x-0.5"
-                />
-              </button>
-            </div>
+            )}
           </section>
         </FadeIn>
       </div>

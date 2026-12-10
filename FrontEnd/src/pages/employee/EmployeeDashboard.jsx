@@ -34,18 +34,19 @@ const stats = [
   },
   {
     title: "Team Members",
-    value: "8",
+    value: "4",
     description: "In your development team",
     icon: UsersRound,
   },
   {
     title: "Upcoming Meetings",
-    value: "4",
+    value: "1",
     description: "Scheduled this week",
     icon: CalendarDays,
   },
 ];
 
+/*
 const teamMembers = [
   {
     name: "Rakib Hasan",
@@ -99,6 +100,7 @@ const projects = [
     color: "bg-emerald-500",
   },
 ];
+*/
 
 function Avatar({ initials, size = "h-10 w-10" }) {
   return (
@@ -172,7 +174,7 @@ export default function EmployeeDashboard() {
 
         {/* Schedule + Team */}
         <FadeIn delay={0.08}>
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <section className="grid grid-cols-1 gap-6 ">
             {/* Today's Schedule */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-2">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -231,11 +233,10 @@ export default function EmployeeDashboard() {
 
                       <div className="flex-1">
                         <p
-                          className={`text-sm font-semibold ${
-                            schedule.status === "Cancelled"
-                              ? "text-slate-400 line-through"
-                              : "text-slate-800"
-                          }`}
+                          className={`text-sm font-semibold ${schedule.status === "Cancelled"
+                            ? "text-slate-400 line-through"
+                            : "text-slate-800"
+                            }`}
                         >
                           {schedule.title}
                         </p>
@@ -253,11 +254,10 @@ export default function EmployeeDashboard() {
 
                         {schedule.status && schedule.status !== "Scheduled" && (
                           <span
-                            className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${
-                              schedule.status === "Completed"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-rose-50 text-rose-600"
-                            }`}
+                            className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${schedule.status === "Completed"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-rose-50 text-rose-600"
+                              }`}
                           >
                             {schedule.status}
                           </span>
@@ -288,59 +288,15 @@ export default function EmployeeDashboard() {
               </Link>
             </div>
 
-            {/* My Team */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-semibold text-slate-800">My Team</h2>
-                  <p className="mt-1 text-sm text-slate-500">Your teammates.</p>
-                </div>
 
-                <Users size={20} className="text-primary" />
-              </div>
 
-              <div className="mt-6 space-y-5">
-                {teamMembers.map((member) => (
-                  <div key={member.name} className="flex items-center gap-3">
-                    <Avatar initials={member.initials} />
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-800">
-                        {member.name}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {member.role}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        member.status === "Online"
-                          ? "bg-emerald-500"
-                          : "bg-amber-400"
-                      }`}
-                      title={member.status}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className="group mt-7 flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                View entire team
-                <ChevronRight
-                  size={16}
-                  className="transition-transform duration-150 group-hover:translate-x-0.5"
-                />
-              </button>
-            </div>
           </section>
         </FadeIn>
 
+
+
         {/* Current Projects */}
-        <FadeIn delay={0.14}>
+        {/* <FadeIn delay={0.14}>
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
             <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
@@ -404,11 +360,10 @@ export default function EmployeeDashboard() {
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        project.status === "Completed"
-                          ? "bg-emerald-50 text-emerald-600"
-                          : "bg-primary/10 text-primary"
-                      }`}
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${project.status === "Completed"
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-primary/10 text-primary"
+                        }`}
                     >
                       {project.status}
                     </span>
@@ -430,10 +385,10 @@ export default function EmployeeDashboard() {
               ))}
             </div>
           </section>
-        </FadeIn>
+        </FadeIn> */}
 
         {/* My Responsibilities */}
-        <FadeIn delay={0.18}>
+        {/* <FadeIn delay={0.18}>
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
             <div>
               <h2 className="font-semibold text-slate-800">
@@ -476,7 +431,8 @@ export default function EmployeeDashboard() {
               </div>
             </div>
           </section>
-        </FadeIn>
+        </FadeIn>  */}
+
       </div>
     </main>
   );

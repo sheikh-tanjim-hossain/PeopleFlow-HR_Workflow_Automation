@@ -13,6 +13,8 @@ const getAllTeamsController = require("../controller/hr/getAllTeams.controller")
 const getTotalTeamController = require("../controller/hr/getTotalTeam.controller");
 const getTeamByIdController = require("../controller/hr/getTeamById.controller");
 const updateTeamController = require("../controller/hr/updateTeam.controller");
+const getAllLeaveRequestsController = require("../controller/hr/getAllLeaveRequests.controller");
+const updateLeaveRequestStatusController = require("../controller/hr/updateLeaveRequestStatus.controller");
 
 // Initialize router
 const router = express.Router();
@@ -57,5 +59,12 @@ router.get("/team/all", getAllTeamsController);
 router.get("/team/count", getTotalTeamController);
 router.get("/team/:teamId", getTeamByIdController);
 router.patch("/team/:teamId", updateTeamController);
+
+/**
+ * Leave request management (HR only)
+ */
+
+router.get("/leaves", getAllLeaveRequestsController);
+router.patch("/leaves/:leaveId/status", updateLeaveRequestStatusController);
 
 module.exports = router;
