@@ -23,28 +23,20 @@ import {
   StaggerItem,
   StaggerList,
 } from "../../component/MotionPrimitives";
-import { formatTimeTo12Hour } from "../../utils/scheduleUtils";
+import { formatShortDate, formatTimeTo12Hour } from "../../utils/scheduleUtils";
 
-const stats = [
-  {
-    title: "My Projects",
-    value: "3",
-    description: "2 currently in progress",
-    icon: FolderKanban,
-  },
-  {
-    title: "Team Members",
-    value: "4",
-    description: "In your development team",
-    icon: UsersRound,
-  },
-  {
-    title: "Upcoming Meetings",
-    value: "1",
-    description: "Scheduled this week",
-    icon: CalendarDays,
-  },
-];
+const LEAVE_BADGE = {
+  Pending: "bg-amber-50 text-amber-600",
+  Approved: "bg-emerald-50 text-emerald-700",
+  Rejected: "bg-rose-50 text-rose-600",
+};
+
+function formatLeaveRange(start, end) {
+  if (!start) return "—";
+  return !end || start === end
+    ? formatShortDate(start)
+    : `${formatShortDate(start)} - ${formatShortDate(end)}`;
+}
 
 /*
 const teamMembers = [
@@ -137,8 +129,42 @@ function StatCard({ item }) {
 export default function EmployeeDashboard() {
   const { user: homeUser } = useRouteLoaderData("home") || {};
   const { user: authUser } = useRouteLoaderData("loggedIn") || {};
-  const { todaySchedules = [] } = useLoaderData() || {};
-  const employeeName = (homeUser?.name || authUser?.name || "Employee").trim();
+  const {
+    employee,
+    stats: s = {},
+    todaySchedules = [],
+    recentLeaves = [],
+  } = useLoaderData() || {};
+  const employeeName = (
+    employee?.name ||
+    homeUser?.name ||
+    authUser?.name ||
+    "Employee"
+  ).trim();
+  const leave = s.leaveSummary || {};
+
+  const stats = [
+    {
+      title: "Team Members",
+      value: String(s.totalTeamMembers ?? 0),
+      description: s.primaryTeamName
+        ? `${s.primaryTeamName}${s.totalTeams > 1 ? ` +${s.totalTeams - 1} more` : ""}`
+        : "Not assigned to a team yet",
+      icon: UsersRound,
+    },
+    {
+      title: "Today's Schedule",
+      value: String(s.todaySchedulesCount ?? 0),
+      description: `${s.thisWeekSchedulesCount ?? 0} scheduled this week`,
+      icon: CalendarDays,
+    },
+    {
+      title: "Leave Requests",
+      value: String(leave.pending ?? 0),
+      description: `Pending · ${leave.approved ?? 0} approved (${leave.approvedDays ?? 0} days)`,
+      icon: FolderKanban,
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-[#f3f8fc] p-4 sm:p-6 lg:p-8">
@@ -293,7 +319,56 @@ export default function EmployeeDashboard() {
           </section>
         </FadeIn>
 
+        {/* Recent Leave Requests */}
+        <FadeIn delay={0.12}>
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-slate-800">Recent Leave Requests</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Your latest leave applications and their status.
+                </p>
+              </div>
+              <Link
+                to="/leave-request"
+                className="flex items-center gap-2 self-start rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-primary/30 hover:bg-slate-50 hover:text-primary"
+              >
+                <Plus size={16} />
+                Apply
+              </Link>
+            </div>
 
+            {recentLeaves.length === 0 ? (
+              <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-8 text-center text-sm font-medium text-slate-600">
+                You haven't submitted any leave requests yet.
+              </div>
+            ) : (
+              <div className="mt-5 divide-y divide-slate-100">
+                {recentLeaves.map((item) => (
+                  <div
+                    key={item._id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-slate-700">
+                        {item.leaveType}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {formatLeaveRange(item.startDate, item.endDate)} ·{" "}
+                        {item.totalDays} {item.totalDays === 1 ? "day" : "days"}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${LEAVE_BADGE[item.status] || "bg-slate-100 text-slate-600"}`}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </FadeIn>
 
         {/* Current Projects */}
         {/* <FadeIn delay={0.14}>

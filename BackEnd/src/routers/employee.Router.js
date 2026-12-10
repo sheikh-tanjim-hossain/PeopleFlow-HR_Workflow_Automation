@@ -11,6 +11,7 @@ const updateEmployeeController = require("../controller/employee/updateEmployee.
 const authMiddleware = require("../middleware/auth.middleware");
 const getAllEmployee = require("../controller/employee/getAllEmployee.controller");
 const getMyTeamsController = require("../controller/employee/getMyTeams.controller");
+const getEmployeeDashboardController = require("../controller/employee/getEmployeeDashboard.controller");
 const upload = require("../middleware/image.upload.middleware");
 
 // set router
@@ -21,6 +22,9 @@ router.get("/", getProfileController);
 
 // get all employee
 router.get("/all", getAllEmployee);
+
+// get logged-in employee's aggregated dashboard summary
+router.get("/dashboard", getEmployeeDashboardController);
 
 // get logged-in employee's teams & members
 router.get("/my-teams", getMyTeamsController);

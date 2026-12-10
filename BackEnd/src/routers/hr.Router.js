@@ -15,9 +15,15 @@ const getTeamByIdController = require("../controller/hr/getTeamById.controller")
 const updateTeamController = require("../controller/hr/updateTeam.controller");
 const getAllLeaveRequestsController = require("../controller/hr/getAllLeaveRequests.controller");
 const updateLeaveRequestStatusController = require("../controller/hr/updateLeaveRequestStatus.controller");
+const getHrDashboardController = require("../controller/hr/getHrDashboard.controller");
 
 // Initialize router
 const router = express.Router();
+
+/**
+ * Aggregated HR dashboard summary
+ */
+router.get("/dashboard", getHrDashboardController);
 
 /**
  * create role

@@ -4,12 +4,14 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  BriefcaseBusiness,
   FileText,
-  FolderKanban,
+  Inbox,
   MapPin,
   Pencil,
   Plus,
   Search,
+  ShieldCheck,
   Users,
   UsersRound,
   Video,
@@ -32,15 +34,6 @@ import {
   formatShortDate,
   formatTimeTo12Hour,
 } from "../../utils/scheduleUtils";
-
-const otherStats = [
-  {
-    title: "Total Projects",
-    value: "36",
-    description: "8 ongoing projects",
-    icon: FolderKanban,
-  },
-];
 
 const LEAVE_FILTER_TABS = ["All", "Pending", "Approved", "Rejected"];
 
@@ -104,12 +97,12 @@ function ApplicantAvatar({ applicant }) {
 
 export default function HRDashboard() {
   const {
-    totalEmployees = 0,
-    totalTeams = 0,
-    activeTeams = 0,
+    stats: dashboardStats = {},
     todaySchedules = [],
     leaveRequests = [],
     pendingLeavesCount = 0,
+    approvedLeavesCount = 0,
+    rejectedLeavesCount = 0,
   } = useLoaderData() || {};
   const actionData = useActionData();
   const navigation = useNavigation();
@@ -123,22 +116,51 @@ export default function HRDashboard() {
 
   const isSubmitting = navigation.state === "submitting";
 
+  const {
+    totalEmployees = 0,
+    totalRoles = 0,
+    totalTeams = 0,
+    activeTeams = 0,
+    totalVacancies = 0,
+    openVacancies = 0,
+    totalApplications = 0,
+  } = dashboardStats;
+
+  const fmt = (n) => Number(n).toLocaleString();
+
   const stats = [
     {
       title: "Total Employees",
-      value: Number(totalEmployees).toLocaleString(),
-      description: "Across all departments",
+      value: fmt(totalEmployees),
+      description: `${fmt(totalRoles)} ${totalRoles === 1 ? "role" : "roles"} defined`,
       icon: Users,
     },
     {
       title: "Total Teams",
-      value: Number(totalTeams).toLocaleString(),
-      description: `${Number(activeTeams).toLocaleString()} active ${
+      value: fmt(totalTeams),
+      description: `${fmt(activeTeams)} active ${
         Number(activeTeams) === 1 ? "team" : "teams"
       }`,
       icon: UsersRound,
     },
-    ...otherStats,
+    {
+      title: "Job Openings",
+      value: fmt(totalVacancies),
+      description: `${fmt(openVacancies)} currently open`,
+      icon: BriefcaseBusiness,
+    },
+    {
+      title: "CV Applications",
+      value: fmt(totalApplications),
+      description: "Received across all openings",
+      icon: Inbox,
+    },
+    {
+      title: "Pending Leaves",
+      value: fmt(pendingLeavesCount),
+      description: `${fmt(approvedLeavesCount)} approved · ${fmt(rejectedLeavesCount)} rejected`,
+      icon: ShieldCheck,
+    },
   ];
 
   const handleLeaveDecision = (leaveId, decision) => {
