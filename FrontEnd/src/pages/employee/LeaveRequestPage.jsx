@@ -60,7 +60,7 @@ function computeInclusiveDays(startYMD, endYMD) {
   const [eYear, eMonth, eDay] = endYMD.split("-").map(Number);
   const diff = Math.round(
     (Date.UTC(eYear, eMonth - 1, eDay) - Date.UTC(sYear, sMonth - 1, sDay)) /
-      (1000 * 60 * 60 * 24),
+    (1000 * 60 * 60 * 24),
   );
   return diff + 1;
 }
@@ -237,9 +237,9 @@ export default function LeaveRequestPage() {
         )}
 
         {/* Main Content + Page Right Sidebar (Previous Leave Requests & Status) */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-6 ">
           {/* Left / Main Column: Apply for Leave Form */}
-          <FadeIn className="lg:col-span-7">
+          <FadeIn className="">
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6 md:p-8">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -442,7 +442,7 @@ export default function LeaveRequestPage() {
           </FadeIn>
 
           {/* Right Sidebar inside Leave Request Page: Previous Leave Requests & Status */}
-          <FadeIn delay={0.08} className="lg:col-span-5">
+          <FadeIn delay={0.08} className="">
             <aside
               aria-label="Previous leave requests"
               className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs"
@@ -470,11 +470,10 @@ export default function LeaveRequestPage() {
                       key={tab}
                       type="button"
                       onClick={() => setStatusFilter(tab)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                        statusFilter === tab
-                          ? "bg-primary text-white shadow-2xs"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                      }`}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${statusFilter === tab
+                        ? "bg-primary text-white shadow-2xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                        }`}
                     >
                       {tab}
                     </button>
