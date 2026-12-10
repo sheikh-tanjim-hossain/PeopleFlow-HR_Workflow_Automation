@@ -19,10 +19,6 @@ function initSocket(server) {
   const io = new Server(server, {
     cors: {
       origin: (requestOrigin, callback) => {
-        console.log(
-          `[Incoming Socket Client] Origin: ${requestOrigin || "direct/no-origin"}`,
-        );
-
         if (isOriginAllowed(requestOrigin)) {
           return callback(null, true);
         }

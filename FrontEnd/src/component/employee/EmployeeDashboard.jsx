@@ -14,6 +14,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import { useRouteLoaderData } from "react-router";
 
 const projects = [
   {
@@ -135,6 +136,10 @@ function SectionHeader({ title, subtitle, action }) {
 }
 
 export default function EmployeeDashboard() {
+  const { user: homeUser } = useRouteLoaderData("home") || {};
+  const { user: authUser } = useRouteLoaderData("loggedIn") || {};
+  const employeeName = (homeUser?.name || authUser?.name || "Employee").trim();
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -151,19 +156,14 @@ export default function EmployeeDashboard() {
           <div>
             <p className="text-sm text-slate-500">{today}</p>
 
-            <h1 className="mt-1 text-2xl font-bold text-slate-800">
-              Welcome back, Tanjim!
+            <h1 className="mt-1 text-2xl font-bold capitalize text-slate-800">
+              Welcome back, {employeeName}!
             </h1>
 
             <p className="mt-1 text-sm text-slate-500">
               Here's what's happening with your work today.
             </p>
           </div>
-
-          <button className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
-            <UserRound size={17} />
-            My Profile
-          </button>
         </header>
 
         {/* Employee Information */}

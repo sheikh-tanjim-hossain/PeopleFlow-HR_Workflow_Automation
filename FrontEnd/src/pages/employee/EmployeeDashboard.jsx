@@ -9,17 +9,21 @@ import {
   FolderKanban,
   MapPin,
   MoreHorizontal,
+  Pencil,
+  Plus,
   Users,
   UsersRound,
   Video,
 } from "lucide-react";
-
-// Mock Data
-const employee = {
-  name: "Tanjim Hossain",
-  role: "Frontend Developer",
-  department: "Engineering",
-};
+import { motion } from "motion/react";
+import { Link, useLoaderData, useRouteLoaderData } from "react-router";
+import {
+  AnimatedBar,
+  FadeIn,
+  StaggerItem,
+  StaggerList,
+} from "../../component/MotionPrimitives";
+import { formatTimeTo12Hour } from "../../utils/scheduleUtils";
 
 const stats = [
   {
@@ -39,27 +43,6 @@ const stats = [
     value: "4",
     description: "Scheduled this week",
     icon: CalendarDays,
-  },
-];
-
-const schedules = [
-  {
-    title: "Daily Standup Meeting",
-    time: "09:30 AM - 10:00 AM",
-    location: "Google Meet",
-    type: "Meeting",
-  },
-  {
-    title: "UI Implementation Discussion",
-    time: "11:00 AM - 12:00 PM",
-    location: "Conference Room A",
-    type: "Discussion",
-  },
-  {
-    title: "Project Alpha Review",
-    time: "02:00 PM - 03:00 PM",
-    location: "Google Meet",
-    type: "Review",
   },
 ];
 
@@ -131,29 +114,38 @@ function StatCard({ item }) {
   const Icon = item.icon;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-sm">
-      <div className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
-        <Icon size={21} />
+    <StaggerItem hoverLift>
+      <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition-all duration-200 hover:border-primary/25 hover:shadow-md">
+        <div className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
+          <Icon size={21} />
+        </div>
+
+        <p className="mt-5 text-sm font-medium text-slate-500">{item.title}</p>
+
+        <h3 className="mt-1 text-3xl font-bold tracking-tight text-slate-800">
+          {item.value}
+        </h3>
+
+        <p className="mt-2 text-xs text-slate-400">{item.description}</p>
       </div>
-
-      <p className="mt-5 text-sm text-slate-500">{item.title}</p>
-
-      <h3 className="mt-1 text-3xl font-bold text-slate-800">{item.value}</h3>
-
-      <p className="mt-2 text-xs text-slate-400">{item.description}</p>
-    </div>
+    </StaggerItem>
   );
 }
 
 export default function EmployeeDashboard() {
+  const { user: homeUser } = useRouteLoaderData("home") || {};
+  const { user: authUser } = useRouteLoaderData("loggedIn") || {};
+  const { todaySchedules = [] } = useLoaderData() || {};
+  const employeeName = (homeUser?.name || authUser?.name || "Employee").trim();
+
   return (
     <main className="min-h-screen bg-[#f3f8fc] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-7">
         {/* Header */}
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">
-              Welcome back, {employee.name.split(" ")[0]}!
+            <h1 className="text-2xl font-bold tracking-tight capitalize text-slate-800">
+              Welcome back, {employeeName}!
             </h1>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -169,262 +161,322 @@ export default function EmployeeDashboard() {
               })}
             </p>
           </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            <Avatar initials="TH" />
-
-            <div>
-              <p className="text-sm font-semibold text-slate-800">
-                {employee.name}
-              </p>
-              <p className="text-xs text-slate-500">{employee.role}</p>
-            </div>
-          </div>
         </header>
 
         {/* Statistics */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map((item) => (
             <StatCard key={item.title} item={item} />
           ))}
-        </section>
+        </StaggerList>
 
         {/* Schedule + Team */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Today's Schedule */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-2">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <FadeIn delay={0.08}>
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Today's Schedule */}
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-2">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="font-semibold text-slate-800">
+                    Today's Schedule
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Your meetings and activities for today.
+                  </p>
+                </div>
+
+                <Link
+                  to="/schedule/calendar"
+                  className="flex items-center gap-2 self-start rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-primary/30 hover:bg-slate-50 hover:text-primary"
+                >
+                  <CalendarDays size={17} />
+                  View Calendar
+                </Link>
+              </div>
+
+              {todaySchedules.length === 0 ? (
+                <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-5 py-8 text-center">
+                  <p className="text-sm font-medium text-slate-600">
+                    No schedules added for today yet.
+                  </p>
+                  <Link
+                    to="/schedule"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white transition hover:bg-secondary"
+                  >
+                    <Plus size={15} />
+                    Add Schedule
+                  </Link>
+                </div>
+              ) : (
+                <div className="mt-6 space-y-3.5">
+                  {todaySchedules.map((schedule) => (
+                    <div
+                      key={schedule._id}
+                      className="flex flex-col gap-4 rounded-xl border border-slate-100 bg-slate-50/40 p-4 transition-all duration-150 hover:border-primary/30 hover:bg-white hover:shadow-2xs sm:flex-row sm:items-center"
+                    >
+                      <div className="flex min-w-0 items-center gap-3 sm:min-w-36">
+                        <div className="rounded-lg bg-primary/10 p-3 text-primary">
+                          <Video size={19} />
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {formatTimeTo12Hour(schedule.startTime)}
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            {formatTimeTo12Hour(schedule.endTime)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex-1">
+                        <p
+                          className={`text-sm font-semibold ${
+                            schedule.status === "Cancelled"
+                              ? "text-slate-400 line-through"
+                              : "text-slate-800"
+                          }`}
+                        >
+                          {schedule.title}
+                        </p>
+
+                        <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                          <MapPin size={13} />
+                          {schedule.location || "Office"}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="w-fit rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+                          {schedule.type}
+                        </span>
+
+                        {schedule.status && schedule.status !== "Scheduled" && (
+                          <span
+                            className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${
+                              schedule.status === "Completed"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-rose-50 text-rose-600"
+                            }`}
+                          >
+                            {schedule.status}
+                          </span>
+                        )}
+                      </div>
+
+                      <Link
+                        to={`/schedule?edit=${schedule._id}`}
+                        title="Edit schedule"
+                        className="self-start rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-primary sm:self-auto"
+                      >
+                        <Pencil size={17} />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <Link
+                to="/schedule"
+                className="group mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                View all schedules
+                <ChevronRight
+                  size={16}
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
+
+            {/* My Team */}
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-semibold text-slate-800">My Team</h2>
+                  <p className="mt-1 text-sm text-slate-500">Your teammates.</p>
+                </div>
+
+                <Users size={20} className="text-primary" />
+              </div>
+
+              <div className="mt-6 space-y-5">
+                {teamMembers.map((member) => (
+                  <div key={member.name} className="flex items-center gap-3">
+                    <Avatar initials={member.initials} />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {member.name}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {member.role}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full ${
+                        member.status === "Online"
+                          ? "bg-emerald-500"
+                          : "bg-amber-400"
+                      }`}
+                      title={member.status}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="group mt-7 flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                View entire team
+                <ChevronRight
+                  size={16}
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
+              </button>
+            </div>
+          </section>
+        </FadeIn>
+
+        {/* Current Projects */}
+        <FadeIn delay={0.14}>
+          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
-                <h2 className="font-semibold text-slate-800">
-                  Today's Schedule
-                </h2>
+                <h2 className="font-semibold text-slate-800">My Projects</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Your meetings and activities for today.
+                  Projects currently assigned to you.
                 </p>
               </div>
 
-              <button className="flex items-center gap-2 self-start rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
-                <CalendarDays size={17} />
-                View Calendar
-              </button>
+              <span className="w-fit rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                {projects.filter((p) => p.status === "In Progress").length}{" "}
+                Active Projects
+              </span>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {schedules.map((schedule, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col gap-4 rounded-xl border border-slate-100 p-4 transition hover:border-primary/30 sm:flex-row sm:items-center"
+            <div className="grid grid-cols-1 gap-4 p-5 pt-0 sm:grid-cols-2 sm:p-6 sm:pt-0 lg:grid-cols-3">
+              {projects.map((project, index) => (
+                <motion.div
+                  key={project.name}
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="rounded-xl border border-slate-200/90 p-5 transition-colors hover:border-primary/30 hover:shadow-sm"
                 >
-                  <div className="flex min-w-0 items-center gap-3 sm:min-w-36">
-                    <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                      <Video size={19} />
+                  <div className="flex items-start justify-between">
+                    <div className="rounded-xl bg-primary/10 p-3 text-primary">
+                      <FolderKanban size={21} />
                     </div>
 
-                    <div>
-                      <p className="text-sm font-semibold text-slate-700">
-                        {schedule.time.split(" - ")[0]}
-                      </p>
-                      <p className="text-xs text-slate-400">
-                        {schedule.time.split(" - ")[1]}
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      className="text-slate-400 transition hover:text-primary"
+                    >
+                      <MoreHorizontal size={20} />
+                    </button>
                   </div>
 
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-slate-800">
-                      {schedule.title}
-                    </p>
+                  <h3 className="mt-4 text-sm font-semibold text-slate-800">
+                    {project.name}
+                  </h3>
 
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                      <MapPin size={13} />
-                      {schedule.location}
-                    </div>
+                  <p className="mt-1 min-h-10 text-xs leading-5 text-slate-500">
+                    {project.description}
+                  </p>
+
+                  <div className="mt-5 flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500">
+                      Progress
+                    </span>
+                    <span className="text-sm font-semibold text-slate-700">
+                      {project.progress}%
+                    </span>
                   </div>
 
-                  <span className="w-fit rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-                    {schedule.type}
-                  </span>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <AnimatedBar
+                      value={project.progress}
+                      delay={0.12 + index * 0.06}
+                      className={`h-full rounded-full ${project.color}`}
+                    />
+                  </div>
 
-                  <button className="self-start text-slate-400 hover:text-primary sm:self-auto">
-                    <MoreHorizontal size={20} />
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${
+                        project.status === "Completed"
+                          ? "bg-emerald-50 text-emerald-600"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      {project.status}
+                    </span>
+
+                    <span className="flex items-center gap-1 text-xs text-slate-400">
+                      <Clock size={13} />
+                      {project.deadline}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="mt-5 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200 py-2 text-xs font-medium text-slate-600 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+                  >
+                    View Project
+                    <ArrowUpRight size={14} />
                   </button>
-                </div>
+                </motion.div>
               ))}
             </div>
+          </section>
+        </FadeIn>
 
-            <button className="mt-5 flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-              View all schedules
-              <ChevronRight size={16} />
-            </button>
-          </div>
-
-          {/* My Team */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-semibold text-slate-800">My Team</h2>
-                <p className="mt-1 text-sm text-slate-500">Your teammates.</p>
-              </div>
-
-              <Users size={20} className="text-primary" />
-            </div>
-
-            <div className="mt-6 space-y-5">
-              {teamMembers.map((member) => (
-                <div key={member.name} className="flex items-center gap-3">
-                  <Avatar initials={member.initials} />
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {member.name}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">{member.role}</p>
-                  </div>
-
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      member.status === "Online"
-                        ? "bg-emerald-500"
-                        : "bg-amber-400"
-                    }`}
-                    title={member.status}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <button className="mt-7 flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-              View entire team
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </section>
-
-        {/* Current Projects */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
+        {/* My Responsibilities */}
+        <FadeIn delay={0.18}>
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
             <div>
-              <h2 className="font-semibold text-slate-800">My Projects</h2>
+              <h2 className="font-semibold text-slate-800">
+                My Responsibilities
+              </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Projects currently assigned to you.
+                A quick overview of your current work.
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
-              {projects.filter((p) => p.status === "In Progress").length} Active
-              Projects
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 p-5 pt-0 sm:grid-cols-2 lg:grid-cols-3 sm:p-6 sm:pt-0">
-            {projects.map((project) => (
-              <div
-                key={project.name}
-                className="rounded-xl border border-slate-200 p-5 transition hover:border-primary/30 hover:shadow-sm"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="rounded-xl bg-primary/10 p-3 text-primary">
-                    <FolderKanban size={21} />
-                  </div>
-
-                  <button className="text-slate-400 hover:text-primary">
-                    <MoreHorizontal size={20} />
-                  </button>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:bg-slate-50">
+                <div className="rounded-lg bg-emerald-100 p-2.5 text-emerald-600">
+                  <CheckCircle2 size={20} />
                 </div>
-
-                <h3 className="mt-4 text-sm font-semibold text-slate-800">
-                  {project.name}
-                </h3>
-
-                <p className="mt-1 min-h-10 text-xs leading-5 text-slate-500">
-                  {project.description}
-                </p>
-
-                <div className="mt-5 flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
-                    Progress
-                  </span>
-                  <span className="text-sm font-semibold text-slate-700">
-                    {project.progress}%
-                  </span>
+                <div>
+                  <p className="text-lg font-bold text-slate-800">12</p>
+                  <p className="text-xs text-slate-500">Completed Tasks</p>
                 </div>
-
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full ${project.color}`}
-                    style={{ width: `${project.progress}%` }}
-                  />
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      project.status === "Completed"
-                        ? "bg-emerald-50 text-emerald-600"
-                        : "bg-primary/10 text-primary"
-                    }`}
-                  >
-                    {project.status}
-                  </span>
-
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
-                    <Clock size={13} />
-                    {project.deadline}
-                  </span>
-                </div>
-
-                <button className="mt-5 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200 py-2 text-xs font-medium text-slate-600 transition hover:border-primary hover:text-primary">
-                  View Project
-                  <ArrowUpRight size={14} />
-                </button>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* My Responsibilities */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <div>
-            <h2 className="font-semibold text-slate-800">
-              My Responsibilities
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              A quick overview of your current work.
-            </p>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <div className="rounded-lg bg-emerald-100 p-2.5 text-emerald-600">
-                <CheckCircle2 size={20} />
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:bg-slate-50">
+                <div className="rounded-lg bg-amber-100 p-2.5 text-amber-600">
+                  <Circle size={20} />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-slate-800">5</p>
+                  <p className="text-xs text-slate-500">Pending Tasks</p>
+                </div>
               </div>
-              <div>
-                <p className="text-lg font-bold text-slate-800">12</p>
-                <p className="text-xs text-slate-500">Completed Tasks</p>
+
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:bg-slate-50">
+                <div className="rounded-lg bg-sky-100 p-2.5 text-sky-600">
+                  <BriefcaseBusiness size={20} />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-slate-800">2</p>
+                  <p className="text-xs text-slate-500">Assigned Projects</p>
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <div className="rounded-lg bg-amber-100 p-2.5 text-amber-600">
-                <Circle size={20} />
-              </div>
-              <div>
-                <p className="text-lg font-bold text-slate-800">5</p>
-                <p className="text-xs text-slate-500">Pending Tasks</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <div className="rounded-lg bg-sky-100 p-2.5 text-sky-600">
-                <BriefcaseBusiness size={20} />
-              </div>
-              <div>
-                <p className="text-lg font-bold text-slate-800">2</p>
-                <p className="text-xs text-slate-500">Assigned Projects</p>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        </FadeIn>
       </div>
     </main>
   );

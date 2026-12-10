@@ -1,4 +1,5 @@
 import { ArrowLeft, Send } from "lucide-react";
+import { motion } from "motion/react";
 import { useContext, useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -185,7 +186,7 @@ export default function MessagePage() {
   if (loaderError || !participant) {
     return (
       <div className="min-h-full bg-[#f3f8fc] p-5 md:p-8">
-        <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-2xs">
           <p className="text-sm font-semibold text-red-600">
             {loaderError || "Conversation unavailable."}
           </p>
@@ -203,13 +204,13 @@ export default function MessagePage() {
 
   return (
     <div className="flex h-[calc(100dvh-7.5rem)] min-h-[420px] flex-col bg-[#f3f8fc] p-3 sm:p-4 md:p-6 xl:h-[calc(100dvh-4rem)]">
-      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xs">
         {/* Conversation Header */}
         <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-3.5 py-3 sm:gap-4 sm:px-5 sm:py-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Link
               to="/inbox"
-              className="shrink-0 rounded-lg border border-gray-200 p-2 text-gray-600 transition hover:bg-gray-100"
+              className="shrink-0 rounded-xl border border-gray-200 p-2 text-gray-600 transition hover:bg-gray-100"
               title="Back to Inbox"
               aria-label="Back to Inbox"
             >
@@ -218,16 +219,16 @@ export default function MessagePage() {
 
             <Link
               to={`/profile/${participant._id}`}
-              className="flex min-w-0 items-center gap-2.5 sm:gap-3"
+              className="group flex min-w-0 items-center gap-2.5 sm:gap-3"
             >
               <img
                 src={participant.img ? getAssetUrl(participant.img) : dpp}
                 alt={participant.name}
-                className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover sm:h-11 sm:w-11"
+                className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-150 group-hover:scale-[1.03] sm:h-11 sm:w-11"
               />
 
               <div className="min-w-0">
-                <h1 className="truncate text-sm font-bold text-gray-800 capitalize sm:text-base">
+                <h1 className="truncate text-sm font-bold text-gray-800 capitalize transition-colors group-hover:text-primary sm:text-base">
                   {participant.name}
                 </h1>
                 <p className="truncate text-xs text-gray-500 capitalize">
@@ -240,7 +241,7 @@ export default function MessagePage() {
 
           <Link
             to={`/profile/${participant._id}`}
-            className="shrink-0 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/5 sm:px-3.5 sm:py-2"
+            className="shrink-0 rounded-xl border border-primary/25 px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/5 sm:px-3.5 sm:py-2"
           >
             View Profile
           </Link>
@@ -263,12 +264,15 @@ export default function MessagePage() {
                 String(msg.sender?._id || msg.sender) === currentUserId;
 
               return (
-                <div
+                <motion.div
                   key={msg._id}
+                  initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
                   className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-xs sm:max-w-[75%] sm:px-4 sm:py-2.5 ${
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-2xs sm:max-w-[75%] sm:px-4 sm:py-2.5 ${
                       isMine
                         ? "rounded-br-sm bg-primary text-white"
                         : "rounded-bl-sm border border-gray-200 bg-white text-gray-800"
@@ -286,7 +290,7 @@ export default function MessagePage() {
                       {isMine && <span>{msg.isRead ? "· Seen" : "· Sent"}</span>}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })
           )}
@@ -309,19 +313,20 @@ export default function MessagePage() {
               onChange={(e) => setDraft(e.target.value)}
               placeholder={`Message ${participant.name}...`}
               maxLength={5000}
-              className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-[#f9fbfd] px-3.5 py-2.5 text-sm text-gray-700 outline-none transition focus:border-primary focus:bg-white sm:px-4 sm:py-3"
+              className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-[#f9fbfd] px-3.5 py-2.5 text-sm text-gray-700 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10 sm:px-4 sm:py-3"
             />
 
-            <button
+            <motion.button
               type="submit"
+              whileTap={{ scale: 0.95 }}
               disabled={!draft.trim() || isSending}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:py-3"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs shadow-primary/20 transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:py-3"
             >
               <Send size={16} />
               <span className="hidden sm:inline">
                 {isSending ? "Sending..." : "Send"}
               </span>
-            </button>
+            </motion.button>
           </div>
         </form>
       </div>

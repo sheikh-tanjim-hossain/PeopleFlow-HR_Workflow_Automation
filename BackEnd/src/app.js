@@ -13,25 +13,13 @@ const testRouter = require("./routers/testRouter");
 const employeeRouter = require("./routers/employee.Router");
 const messageRouter = require("./routers/message.Router");
 const jobRouter = require("./routers/job.Router");
+const scheduleRouter = require("./routers/schedule.Router");
 
 // initialize the server
 const app = express();
 app.set("trust proxy", 1);
 
 // Middleware
-app.use((req, res, next) => {
-  const clientOrigin = req.headers.origin || req.headers.referer || "direct/no-origin";
-  const clientIp =
-    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-    req.socket?.remoteAddress ||
-    req.ip;
-
-  console.log(
-    `[Incoming Client] Origin: ${clientOrigin} | IP: ${clientIp} | ${req.method} ${req.originalUrl}`,
-  );
-  next();
-});
-
 app.use(
   cors({
     origin: (requestOrigin, callback) => {
@@ -89,6 +77,11 @@ app.use("/api/v1/jobs", jobRouter);
 app.use("/api/v1/messages", authMiddleware, messageRouter);
 
 /**
+ * Employee Schedule Router (both HR & non-HR employees)
+ */
+app.use("/api/v1/schedules", authMiddleware, scheduleRouter);
+
+/**
  * Expose Upload folder (restrict private CV uploads strictly to HR)
  */
 app.use("/uploads/cv", (req, res, next) => {
@@ -104,7 +97,14 @@ app.use((err, req, res, next) => {
 
   res
     .status(statusCode)
-    .json(new ApiResponse(false, "Operation Failed", null, err.message));
+    .json(
+      new ApiResponse(
+        statusCode,
+        err.message || "Operation Failed",
+        null,
+        err.message,
+      ),
+    );
 });
 
 module.exports = app;

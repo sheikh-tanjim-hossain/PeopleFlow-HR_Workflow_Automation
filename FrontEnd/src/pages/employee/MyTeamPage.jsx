@@ -7,6 +7,7 @@ import {
   Users,
   UsersRound,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import {
   Link,
@@ -58,7 +59,7 @@ export default function MyTeamPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search team members..."
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-700 outline-none transition focus:border-primary"
+              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-700 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
         )}
@@ -74,7 +75,7 @@ export default function MyTeamPage() {
       )}
 
       {teams.length === 0 ? (
-        <section className="flex flex-col items-center justify-center rounded-2xl border border-gray-200/80 bg-white px-6 py-14 text-center shadow-sm">
+        <section className="flex flex-col items-center justify-center rounded-2xl border border-gray-200/80 bg-white px-6 py-14 text-center shadow-2xs">
           <div className="mb-3 rounded-2xl bg-primary/10 p-3.5 text-primary">
             <UsersRound size={26} />
           </div>
@@ -87,7 +88,7 @@ export default function MyTeamPage() {
         </section>
       ) : (
         <div className="space-y-6">
-          {teams.map((teamItem) => {
+          {teams.map((teamItem, index) => {
             const members = teamItem.team || [];
             const leadId = teamItem.teamLead?._id
               ? String(teamItem.teamLead._id)
@@ -103,9 +104,16 @@ export default function MyTeamPage() {
             });
 
             return (
-              <section
+              <motion.section
                 key={teamItem._id}
-                className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.25,
+                  delay: Math.min(index * 0.05, 0.2),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xs"
               >
                 {/* Team Header */}
                 <div className="border-b border-gray-100 bg-linear-to-r from-primary via-[#24799e] to-secondary p-5 text-white sm:p-6">
@@ -161,13 +169,13 @@ export default function MyTeamPage() {
                         <Link
                           key={memberId}
                           to={`/profile/${memberId}`}
-                          className="group flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-[#f3f8fc] sm:px-6"
+                          className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-[#f3f8fc] sm:px-6"
                         >
                           <div className="flex min-w-0 items-center gap-3.5">
                             <img
                               src={member.img ? getAssetUrl(member.img) : dpp}
                               alt={member.name}
-                              className="h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover sm:h-12 sm:w-12"
+                              className="h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-200 group-hover:scale-[1.03] sm:h-12 sm:w-12"
                             />
 
                             <div className="min-w-0">
@@ -217,7 +225,7 @@ export default function MyTeamPage() {
                     })}
                   </div>
                 )}
-              </section>
+              </motion.section>
             );
           })}
         </div>

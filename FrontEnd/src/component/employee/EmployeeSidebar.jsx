@@ -2,6 +2,7 @@ import Sidebar from "../Sidebar";
 
 const employeeLinks = [
   { to: "/dashboard", label: "Dashboard" },
+  { to: "/schedule", label: "Schedule" },
   { to: "/my-team", label: "My Team" },
   { to: "/vacancies", label: "Vacancies" },
 ];

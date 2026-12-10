@@ -4,7 +4,7 @@ const EmployeeModel = require("../../model/employeeModel");
 
 async function getEmployeeByID(req, res, next) {
   let select = "-createdAt -updatedAt -__v ";
-  if ((req.jwt.role = "hr")) {
+  if (req.jwt.role === "hr") {
     select = "-createdAt -updatedAt -__v +salary";
   }
   try {

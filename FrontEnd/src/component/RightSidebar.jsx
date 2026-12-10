@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { getAssetUrl } from "../lib/baseUrl";
@@ -11,24 +12,31 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
       <Link
         to="/profile"
         onClick={onNavigate}
-        className="flex flex-col items-center border-b border-gray-200 px-4 py-6"
+        className="group flex flex-col items-center border-b border-slate-100 px-4 py-6 transition-colors hover:bg-slate-50/70"
       >
-        <img
-          src={user?.img ? getAssetUrl(user.img) : dpp}
-          alt="Profile"
-          className="h-20 w-20 rounded-full border-4 border-secondary/20 object-cover"
-        />
+        <div className="relative">
+          <img
+            src={user?.img ? getAssetUrl(user.img) : dpp}
+            alt="Profile"
+            className="h-20 w-20 rounded-full border-4 border-secondary/20 object-cover shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
+          />
+          <span className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
+        </div>
 
-        <h2 className="mt-3 text-lg font-bold text-gray-800">{user?.name}</h2>
+        <h2 className="mt-3 text-base font-bold capitalize text-slate-800 transition-colors group-hover:text-primary">
+          {user?.name}
+        </h2>
 
-        <p className="text-sm text-gray-500 uppercase">{user?.role?.title}</p>
+        <p className="mt-0.5 text-xs font-medium tracking-wider text-slate-400 uppercase">
+          {user?.role?.title}
+        </p>
       </Link>
 
       {/* Members Heading */}
-      <div className="border-b border-gray-100 px-5 py-4">
-        <h3 className="font-semibold text-gray-700">
-          All Members
-          <span className="ml-2 rounded-full bg-secondary/20 px-2 py-1 text-xs text-primary">
+      <div className="border-b border-slate-100 px-5 py-3.5">
+        <h3 className="flex items-center justify-between text-xs font-bold tracking-wider text-slate-500 uppercase">
+          <span>All Members</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
             {allEmployee.length}
           </span>
         </h3>
@@ -36,26 +44,26 @@ function RightSidebarContent({ user, allEmployee, onNavigate }) {
 
       {/* Members List */}
       <div className="flex-1 overflow-y-auto px-3 py-3">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           {allEmployee.map((emp) => (
             <Link
               to={`/profile/${emp?._id}`}
               key={emp?._id}
               onClick={onNavigate}
-              className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-100"
+              className="group flex items-center gap-3 rounded-xl p-2 transition-all duration-150 hover:translate-x-0.5 hover:bg-[#f3f8fc]"
             >
               <img
                 src={emp?.img ? getAssetUrl(emp.img) : dpp}
                 alt={emp?.name}
-                className="h-11 w-11 shrink-0 rounded-full object-cover"
+                className="h-10 w-10 shrink-0 rounded-full border border-slate-200/80 object-cover transition-transform duration-150 group-hover:scale-[1.03]"
               />
 
               <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-gray-700">
+                <h4 className="truncate text-sm font-semibold capitalize text-slate-700 transition-colors group-hover:text-primary">
                   {emp?.name}
                 </h4>
 
-                <p className="truncate text-xs text-gray-500">
+                <p className="truncate text-xs capitalize text-slate-400">
                   {emp?.role?.title}
                 </p>
               </div>
@@ -82,7 +90,7 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
         aria-hidden={!isMobileOpen}
       >
         <div
-          className={`fixed inset-0 bg-black/40 transition-opacity duration-300 ${
+          className={`fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] transition-opacity duration-300 ${
             isMobileOpen ? "opacity-100" : "opacity-0"
           }`}
           onClick={onCloseMobile}
@@ -90,14 +98,14 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
         />
 
         <aside
-          className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-gray-200 bg-white shadow-xl transition-transform duration-300 ease-in-out ${
+          className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-slate-200/80 bg-white shadow-2xl transition-transform duration-300 ease-out ${
             isMobileOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
           <button
             type="button"
             onClick={onCloseMobile}
-            className="absolute right-3 top-3 rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-100"
+            className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close all members sidebar"
           >
             <X size={18} />
@@ -113,12 +121,12 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
 
       {/* Desktop Right Sidebar */}
       <div
-        className={`relative h-screen shrink-0 transition-all duration-300 ease-in-out hidden xl:block ${
+        className={`relative hidden h-screen shrink-0 transition-all duration-300 ease-out xl:block ${
           isOpen ? "w-72" : "w-0"
         }`}
       >
         <aside
-          className={`absolute right-0 top-0 flex h-full w-72 flex-col border-l border-gray-200 bg-white transition-transform duration-300 ${
+          className={`absolute right-0 top-0 flex h-full w-72 flex-col border-l border-slate-200/80 bg-white/95 transition-transform duration-300 ease-out ${
             isOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
@@ -126,12 +134,20 @@ export default function RightSidebar({ isMobileOpen = false, onCloseMobile }) {
         </aside>
 
         {/* Collapse Button */}
-        <button
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.9 }}
           onClick={() => setIsOpen(!isOpen)}
-          className="absolute -left-5 bottom-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white shadow-md transition hover:bg-secondary"
+          aria-label={isOpen ? "Collapse members sidebar" : "Expand members sidebar"}
+          className="absolute -left-5 bottom-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white shadow-md shadow-primary/25 transition-colors hover:bg-secondary"
         >
-          {isOpen ? "▶" : "◀"}
-        </button>
+          <ChevronRight
+            size={18}
+            className={`transition-transform duration-300 ${
+              isOpen ? "rotate-0" : "rotate-180"
+            }`}
+          />
+        </motion.button>
       </div>
     </>
   );

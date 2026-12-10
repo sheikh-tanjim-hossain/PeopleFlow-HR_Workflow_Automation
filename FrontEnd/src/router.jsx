@@ -27,8 +27,10 @@ import CreateTeamAction from "./action/hr/CreateTeam.action";
 import EditTeamAction from "./action/hr/EditTeam.action";
 import PostVacancyAction from "./action/hr/PostVacancy.action";
 import ApplyVacancyAction from "./action/job/ApplyVacancy.action";
+import ScheduleAction from "./action/schedule/Schedule.action";
 import GetLoggedInUserLoader from "./loader/GetLoggedInUserLoader";
 import HomeLoader from "./loader/HomeLoader";
+import EmployeeDashboardLoader from "./loader/employee/EmployeeDashboardLoader";
 import MyTeamLoader from "./loader/employee/MyTeamLoader";
 import AddEmployeeLoader from "./loader/hr/AddEmployeeLoader";
 import CreateRoleLoader from "./loader/hr/CreateRoleLoader";
@@ -45,6 +47,8 @@ import InboxLoader from "./loader/messages/InboxLoader";
 import MessageLoader from "./loader/messages/MessageLoader";
 import EditProfileLoader from "./loader/profile/EditProfileLoader";
 import ProfileLoader from "./loader/profile/ProfileLoader";
+import ScheduleCalendarLoader from "./loader/schedule/ScheduleCalendarLoader";
+import ScheduleLoader from "./loader/schedule/ScheduleLoader";
 
 // HR pages
 import AddEmployeePage from "./pages/hr/AddEmployeePage";
@@ -71,6 +75,9 @@ import MyTeamPage from "./pages/employee/MyTeamPage";
 import EditProfilePage from "./pages/profile/EditProfilePage";
 import MyProfilePage from "./pages/profile/MyProfilePage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import ScheduleAuthGuard from "./pages/schedule/ScheduleAuthGuard";
+import ScheduleCalendarPage from "./pages/schedule/ScheduleCalendarPage";
+import SchedulePage from "./pages/schedule/SchedulePage";
 
 const router = createBrowserRouter([
   {
@@ -185,7 +192,25 @@ const router = createBrowserRouter([
               },
               {
                 path: "dashboard",
+                loader: EmployeeDashboardLoader,
                 Component: EmployeeDashboard,
+              },
+              {
+                Component: ScheduleAuthGuard,
+                children: [
+                  {
+                    path: "schedule",
+                    loader: ScheduleLoader,
+                    action: ScheduleAction,
+                    Component: SchedulePage,
+                  },
+                  {
+                    path: "schedule/calendar",
+                    loader: ScheduleCalendarLoader,
+                    action: ScheduleAction,
+                    Component: ScheduleCalendarPage,
+                  },
+                ],
               },
               {
                 path: "my-team",

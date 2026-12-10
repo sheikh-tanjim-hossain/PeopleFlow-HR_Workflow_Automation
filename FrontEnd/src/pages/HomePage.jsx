@@ -1,6 +1,8 @@
 import { Users } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
-import { Outlet, useRouteLoaderData } from "react-router";
+import { Outlet, useLocation, useRouteLoaderData } from "react-router";
+import { PageTransition } from "../component/MotionPrimitives";
 import RightSidebar from "../component/RightSidebar";
 import EmployeeSidebar from "../component/employee/EmployeeSidebar";
 import HrSidebar from "../component/hr/HrSidebar";
@@ -8,26 +10,30 @@ import HrSidebar from "../component/hr/HrSidebar";
 export default function HomePage() {
   const { user } = useRouteLoaderData("loggedIn") || {};
   const [isRightOpen, setIsRightOpen] = useState(false);
+  const location = useLocation();
 
   return (
-    <div className="flex min-h-screen w-full flex-col xl:flex-row">
+    <div className="flex min-h-screen w-full flex-col bg-[#f3f8fc] xl:flex-row">
       {/* Mobile & Tablet All Members Sidebar Trigger */}
-      <div className="flex items-center justify-end border-b border-gray-200 bg-white px-4 py-2 xl:hidden">
-        <button
+      <div className="flex items-center justify-end border-b border-slate-200/80 bg-white/95 px-4 py-2 backdrop-blur-xs xl:hidden">
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.96 }}
           onClick={() => setIsRightOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-100"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-primary/30 hover:bg-slate-50"
           aria-label="Open all members sidebar"
         >
-          <Users size={16} className="text-primary" />
+          <Users size={15} className="text-primary" />
           <span>All Members</span>
-        </button>
+        </motion.button>
       </div>
 
       {user?.role === "hr" ? <HrSidebar /> : <EmployeeSidebar />}
 
       <main className="min-w-0 flex-1">
-        <Outlet />
+        <PageTransition key={location.pathname} className="min-h-full">
+          <Outlet />
+        </PageTransition>
       </main>
 
       <RightSidebar
